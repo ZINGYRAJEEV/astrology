@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from astro.reference import ordinal
 from datetime import date, datetime, time
 
 import streamlit as st
@@ -114,8 +115,8 @@ for r in report["rows"]:
         "Planet": r["planet"] + (" \u211e" if r["retrograde"] else ""),
         "Sign": r["sign"],
         "Dignity": r["dignity"] or "—",
-        "From Moon": f"{r['house_from_moon']}th",
-        "From Lagna": f"{r['house_from_lagna']}th",
+        "From Moon": f"{ordinal(r['house_from_moon'])}",
+        "From Lagna": f"{ordinal(r['house_from_lagna'])}",
         "Gochar": "Favourable" if r["favourable"] else "Neutral/testing",
     })
 st.dataframe(table, hide_index=True, use_container_width=True)

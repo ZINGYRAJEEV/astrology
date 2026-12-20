@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .reference import ordinal
 from typing import Optional
 
 import streamlit as st
@@ -43,11 +44,11 @@ def _step_heading(n: int, title: str, theme: str) -> None:
         st.markdown(
             f"<div style='margin:22px 0 10px 0;display:flex;align-items:center;gap:12px'>"
             f"<span style='display:inline-flex;align-items:center;justify-content:center;"
-            f"width:28px;height:28px;border-radius:999px;background:rgba(245,197,66,0.22);"
-            f"border:1px solid rgba(245,197,66,0.45);color:#ffe9a8;font-weight:700;"
+            f"width:28px;height:28px;border-radius:999px;background:rgba(167,139,250,0.22);"
+            f"border:1px solid rgba(167,139,250,0.45);color:#e4defe;font-weight:700;"
             f"font-size:13px'>{n}</span>"
             f"<span style='font-family:Cormorant Garamond,serif;font-size:26px;"
-            f"color:#f5c542;font-weight:700'>{title}</span></div>",
+            f"color:#a78bfa;font-weight:700'>{title}</span></div>",
             unsafe_allow_html=True,
         )
     else:
@@ -127,7 +128,7 @@ def _render_position_brief(pred: dict, theme: str) -> None:
         st.markdown("#### Summary")
         if theme == "horoscope":
             st.markdown(
-                _wrap(theme, brief["summary"], border="rgba(245,197,66,0.35)"),
+                _wrap(theme, brief["summary"], border="rgba(167,139,250,0.35)"),
                 unsafe_allow_html=True,
             )
         else:
@@ -147,9 +148,9 @@ def _render_nature_profile(pred: dict, theme: str) -> None:
         st.markdown(
             _wrap(
                 theme,
-                f"<b style='color:#ffe9a8'>Who you are</b>"
+                f"<b style='color:#e4defe'>Who you are</b>"
                 f"<div style='margin-top:8px;line-height:1.65'>{profile['portrait']}</div>",
-                border="rgba(245,197,66,0.35)",
+                border="rgba(167,139,250,0.35)",
             ),
             unsafe_allow_html=True,
         )
@@ -164,7 +165,7 @@ def _render_nature_profile(pred: dict, theme: str) -> None:
     st.markdown("**How each planet shapes your behaviour**")
     for pl in profile.get("placements", []):
         title = (
-            f"{pl['label']} · {pl['house']}th house · {pl['sign_label']}"
+            f"{pl['label']} · {ordinal(pl['house'])} house · {pl['sign_label']}"
             + (" · retrograde" if pl.get("retrograde") else "")
         )
         with st.expander(title, expanded=False):
@@ -180,12 +181,19 @@ def _render_narrative(pred: dict, theme: str) -> None:
     narrative = pred.get("narrative")
     if not narrative:
         return
+    _shown_elsewhere = {
+        "Your foundational placements", "What's working in your favour",
+        "What needs more conscious effort", "Where you are right now (timing)",
+        "The planets to watch",
+    }
     for sub_heading, text in narrative["overview"]:
+        if sub_heading in _shown_elsewhere:
+            continue
         if theme == "horoscope":
             st.markdown(
                 _wrap(
                     theme,
-                    f"<b style='font-size:16px;color:#ffe9a8'>{sub_heading}</b>"
+                    f"<b style='font-size:16px;color:#e4defe'>{sub_heading}</b>"
                     f"<div style='margin-top:8px;line-height:1.6'>{text}</div>",
                 ),
                 unsafe_allow_html=True,
@@ -255,11 +263,11 @@ def _render_divisional(pred: dict, theme: str) -> None:
             st.markdown(
                 _wrap(
                     theme,
-                    f"<b style='font-size:16px;color:#ffe9a8;display:block'>{d['name']}</b>"
+                    f"<b style='font-size:16px;color:#e4defe;display:block'>{d['name']}</b>"
                     f"<div class='subtle' style='margin-top:2px'>{d['theme']}</div>"
                     f"<div style='margin-top:6px;line-height:1.5'>Ascendant "
                     f"<b>{d['lagna_sign']}</b>{vg}.<br>{d['note']}</div>",
-                    border="rgba(245,197,66,0.25)",
+                    border="rgba(167,139,250,0.25)",
                 ),
                 unsafe_allow_html=True,
             )
@@ -285,8 +293,8 @@ def _render_combinations_reading(pred: dict, theme: str) -> None:
 
     if nutshell:
         st.markdown(
-            _wrap(theme, f"<b style='color:#ffe9a8'>In a nutshell</b><br>{nutshell}",
-                  border="rgba(245,197,66,0.4)") if theme == "horoscope"
+            _wrap(theme, f"<b style='color:#e4defe'>In a nutshell</b><br>{nutshell}",
+                  border="rgba(167,139,250,0.4)") if theme == "horoscope"
             else f"> {nutshell}",
             unsafe_allow_html=(theme == "horoscope"),
         )
@@ -302,7 +310,7 @@ def _render_combinations_reading(pred: dict, theme: str) -> None:
                     st.markdown(
                         _wrap(theme,
                               f"<span style='color:{colour}'>{mark}</span> {ln['text']}",
-                              border="rgba(245,197,66,0.18)"),
+                              border="rgba(167,139,250,0.18)"),
                         unsafe_allow_html=True,
                     )
                 else:
@@ -322,48 +330,198 @@ def _render_dashboard(pred: dict, theme: str) -> None:
     metrics = dashboard_metrics(pred)
     name = pred.get("name") or "Native"
 
-    if theme == "horoscope":
-        st.markdown(
-            _wrap(
-                theme,
-                f"<div class='subtle' style='letter-spacing:3px;text-transform:uppercase'>"
-                f"Life prediction dashboard &middot; {pred['focus_intent']}</div>"
-                f"<div style='font-family:\"Cormorant Garamond\",serif;font-size:26px;"
-                f"color:#ffe9a8;margin-top:6px'>{name}</div>"
-                f"<div class='subtle' style='margin-top:8px'>Scan the spiderweb for your "
-                f"strongest and weakest life areas, then read the numbered story below.</div>",
-                border="rgba(245,197,66,0.4)",
-            ),
-            unsafe_allow_html=True,
-        )
-    else:
-        st.markdown(f"# \U0001f52e {name}")
-        st.caption("Scan the spiderweb for strongest / weakest areas, then read the story below.")
+    st.markdown(
+        """
+        <style>
+          .journey-shell { font-family: Inter, system-ui, sans-serif; }
+          .journey-header {
+            display:flex; align-items:flex-end; justify-content:space-between;
+            gap:20px; margin:4px 0 14px 0;
+          }
+          .journey-brand { display:flex; align-items:center; gap:10px; }
+          .journey-lotus { font-size:34px; color:#5ea6a0; }
+          .journey-title {
+            font-family:'Cormorant Garamond',Georgia,serif; font-size:34px;
+            line-height:1; color:#11213a !important; font-weight:800;
+          }
+          .journey-subtitle { color:#66758a; font-size:13px; margin-top:5px; }
+          .journey-score {
+            min-width:92px; text-align:center; padding:8px 10px;
+            border:1px solid #d9e2ec; border-radius:12px; background:white;
+          }
+          .journey-score strong { display:block; font-size:21px; color:#1f6e67; }
+          .journey-score span { font-size:10px; color:#66758a; }
+          .journey-grid {
+            display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+            gap:10px; margin:8px 0 14px 0;
+          }
+          .journey-card {
+            min-height:154px; background:#fff; border:1px solid #dde5ed;
+            border-radius:14px; padding:14px 14px 12px;
+            box-shadow:0 8px 22px rgba(32,49,77,.07);
+            color:#1d2a3a;
+          }
+          .journey-card.wide { grid-column:span 2; }
+          .journey-card h3 {
+            margin:0 0 8px 0 !important; color:#17243a !important;
+            font-family:'Cormorant Garamond',Georgia,serif !important;
+            font-size:19px !important; line-height:1.05 !important;
+          }
+          .journey-card h3 span {
+            display:inline-flex; width:24px; height:24px; border-radius:50%;
+            align-items:center; justify-content:center; margin-right:7px;
+            background:#1f6e67; color:white !important; font:700 13px Inter;
+          }
+          .journey-card p, .journey-card li { color:#445268; font-size:12.5px; line-height:1.42; }
+          .journey-card ul { margin:7px 0 0 0; padding-left:17px; }
+          .journey-tag {
+            display:inline-block; padding:3px 8px; border-radius:999px;
+            font-size:10.5px; font-weight:700; margin:2px 3px 2px 0;
+            background:#edf7f4; color:#236a62;
+          }
+          .journey-tag.warn { background:#fff4d8; color:#9a6811; }
+          .journey-tag.bad { background:#fde7e7; color:#a74747; }
+          @media (max-width: 900px) {
+            .journey-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+          }
+          @media (max-width: 560px) {
+            .journey-grid { grid-template-columns:1fr; }
+            .journey-card.wide { grid-column:auto; }
+            .journey-header { align-items:flex-start; }
+          }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Birth quality", f"{metrics['birth_quality']}%", metrics["birth_verdict"])
-    m2.metric("Area strength", f"{metrics['area_avg']}/100", "average across life areas")
-    m3.metric("Supported areas", metrics["supported"], f"{metrics['challenged']} need effort")
-    m4.metric("Positivity balance", f"{metrics['balance']}%",
-              f"{metrics['mixed']} mixed")
+    birth = pred.get("birth", {})
+    birth_line = (
+        f"{birth.get('date','')} · {birth.get('time','')} · {birth.get('place','')}"
+    )
+    st.markdown(
+        f"""
+        <div class="journey-shell">
+          <div class="journey-header">
+            <div class="journey-brand">
+              <div class="journey-lotus">❀</div>
+              <div>
+                <div class="journey-title">{name} — Your Life Journey</div>
+                <div class="journey-subtitle">A snapshot of your birth chart and overall life picture</div>
+              </div>
+            </div>
+            <div class="journey-score"><strong>{metrics['birth_quality']}%</strong>
+              <span>{metrics['birth_verdict']}<br>Birth quality</span></div>
+          </div>
+          <div class="journey-subtitle" style="margin:-8px 0 10px 43px">{birth_line}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-    chart_col, table_col = st.columns([1.35, 1])
-    with chart_col:
-        fig = spiderweb_figure(pred, theme=theme)
-        if fig is not None:
-            st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
-        else:
-            # Fallback when plotly is not installed (e.g. mid-redeploy on Streamlit Cloud).
-            st.markdown(spiderweb_svg(pred, theme=theme), unsafe_allow_html=True)
-    with table_col:
-        st.markdown("**Strength by area**")
-        st.caption("Higher = themes tend to flow more easily.")
-        st.dataframe(
-            score_table_rows(pred),
-            hide_index=True,
-            use_container_width=True,
-            height=360,
+    life = pred.get("life_predictions", [])
+    life_by_area = {row.get("area"): row for row in life}
+    snapshot = (
+        life_by_area.get("Personality", {}).get("plain")
+        or pred.get("summary", "")
+    )
+    personality = pred.get("nature_profile", {}).get("portrait", "")
+    brief = pred.get("position_brief", {})
+    dasha = brief.get("dasha", {})
+    timing = pred.get("timing", {})
+    rk = pred.get("rishikesh", {})
+    nav = rk.get("navaratna", {})
+    av = rk.get("avakhada", {})
+
+    team = []
+    for lp in life[:6]:
+        team.append(
+            f"<span class='journey-tag'>{lp.get('area','Life')} · {lp.get('verdict','Mixed')}</span>"
         )
+    team_html = "".join(team)
+
+    career = life_by_area.get("Career", {})
+    wealth = life_by_area.get("Wealth", {})
+    family = life_by_area.get("Family / Marriage", {}) or life_by_area.get("Marriage", {})
+    health = life_by_area.get("Health", {})
+
+    chapter = dasha.get("title", timing.get("current_maha", "Current") + " period")
+    chapter_note = dasha.get("subtitle", timing.get("year_ahead", ""))
+    strengths = brief.get("areas", [])[:4]
+    strength_tags = "".join(
+        f"<span class='journey-tag'>{row.get('name','Area')} · {row.get('tone','mixed').title()}</span>"
+        for row in strengths
+    )
+
+    cautions = pred.get("cautions", [])[:4]
+    caution_html = "".join(f"<li>{item}</li>" for item in cautions)
+    lucky = pred.get("lucky", {})
+    focus_items = pred.get("focus_friendly", [])[:3]
+    focus_html = "".join(
+        f"<li>{item.get('plain', item) if isinstance(item, dict) else item}</li>"
+        for item in focus_items
+    )
+
+    st.markdown(
+        f"""
+        <div class="journey-shell">
+          <div class="journey-grid">
+            <div class="journey-card">
+              <h3><span>1</span>Your Life at a Glance</h3>
+              <p>{snapshot[:230]}</p>
+              <span class="journey-tag">{metrics['area_avg']}/100 area strength</span>
+              <span class="journey-tag">{metrics['supported']} supported</span>
+              <span class="journey-tag warn">{metrics['challenged']} challenged</span>
+            </div>
+            <div class="journey-card">
+              <h3><span>2</span>Your Life Compass</h3>
+              <p><b>Personality &amp; Nature</b><br>{personality[:130] or 'A distinct blend of instinct, skill and inner direction.'}</p>
+              <p><b>Career &amp; Status</b><br>{career.get('plain','Build skill and steady authority.')[:115]}</p>
+              <p><b>Wealth &amp; Stability</b><br>{wealth.get('plain','Plan carefully and grow through consistency.')[:115]}</p>
+            </div>
+            <div class="journey-card">
+              <h3><span>3</span>Your Planetary Team</h3>
+              {team_html}
+              <p style="margin-top:8px"><b>{pred.get('moon_sign','')}</b> Moon · <b>{pred.get('birth',{}).get('lagna','')}</b> Lagna</p>
+            </div>
+            <div class="journey-card">
+              <h3><span>4</span>Your Current Life Chapter</h3>
+              <p><b>{chapter}</b></p>
+              <p>{chapter_note[:180]}</p>
+              <p><b>Sade Sati:</b> {timing.get('sade_sati','Check current phase')}</p>
+            </div>
+            <div class="journey-card wide">
+              <h3><span>5</span>Your Next Chapters</h3>
+              {strength_tags}
+              <p><b>Focus:</b> {pred.get('focus_intent','General reading')}</p>
+              <ul>{focus_html}</ul>
+            </div>
+            <div class="journey-card">
+              <h3><span>6</span>Your Strengths &amp; Challenges</h3>
+              <ul>{caution_html or '<li>Balance effort with rest and reflection.</li>'}</ul>
+            </div>
+            <div class="journey-card">
+              <h3><span>7</span>Five Times to Focus Now</h3>
+              <ul>
+                <li>Career: {career.get('verdict','Mixed')}</li>
+                <li>Wealth: {wealth.get('verdict','Mixed')}</li>
+                <li>Family: {family.get('verdict','Mixed') if family else 'Mixed'}</li>
+                <li>Health: {health.get('verdict','Mixed')}</li>
+                <li>{pred.get('focus_intent','General reading')}: Take steady action</li>
+              </ul>
+            </div>
+            <div class="journey-card">
+              <h3><span>8</span>Your Lucky Supports</h3>
+              <span class="journey-tag">Week: {lucky.get('day','—')}</span>
+              <span class="journey-tag">Birth star: {lucky.get('nakshatra','—')}</span>
+              <span class="journey-tag">Birth quality: {nav.get('percent',metrics['birth_quality'])}%</span>
+              <p style="margin-top:10px">Nakshatra lord: <b>{lucky.get('nakshatra_lord','—')}</b><br>
+              Lucky direction: <b>{lucky.get('lucky_direction','—')}</b></p>
+            </div>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def render_prediction_results(
@@ -383,60 +541,23 @@ def render_prediction_results(
     if show_header:
         _render_dashboard(pred, theme)
 
-    # ---- Reading roadmap ----
-    st.markdown(
-        _wrap(
-            theme,
-            "<b style='color:#ffe9a8'>How to read this report</b>"
-            "<div style='margin-top:8px;line-height:1.6'>"
-            "1. Spiderweb &amp; metrics &middot; "
-            "2. Clear picture by life area (Career / Wealth / Family / Health) &middot; "
-            "3. Nature &amp; behaviour &middot; "
-            "4. Timing map (graph) &middot; "
-            "5. Deeper story &amp; optional technical detail."
-            "</div>"
-            f"<div style='margin-top:10px;font-size:13px;color:#9aa3b8'>"
-            f"{pred.get('scope_note', '')}</div>",
-            border="rgba(245,197,66,0.35)",
-        ) if theme == "horoscope" else (
-            f"**How to read this report**\n\n"
-            f"1. Spiderweb → 2. Clear life-area bullets → 3. Nature → "
-            f"4. Timing map (graph) → 5. Deeper detail\n\n"
-            f"{pred.get('scope_note', '')}"
-        ),
-        unsafe_allow_html=(theme == "horoscope"),
-    )
-
-    with st.expander("How to read verdicts (Supported / Mixed / Challenged)", expanded=False):
+    # ---- One compact help box (replaces roadmap + legend + names boxes) ----
+    with st.expander("Reading help: verdict meanings, Hindi planet names", expanded=False):
         st.markdown(pred.get("verdict_legend", ""))
-
-    with st.expander("Planet names in Hindi / अंग्रेज़ी–हिंदी ग्रह नाम", expanded=False):
         from . import reference as _ref
-        rows = [
-            f"- **{eng}** — {_ref.PLANET_HINDI[eng]} ({_ref.PLANET_SANSKRIT[eng]})"
-            for eng in _ref.PLANETS
-        ]
-        st.markdown(
-            "Throughout this report, planets appear as **English (हिंदी)** "
-            "so Hindi readers can follow easily.\n\n" + "\n".join(rows)
-        )
+        st.markdown("**Planet names** (English / \u0939\u093f\u0902\u0926\u0940 / Sanskrit)")
+        st.markdown(" \u00b7 ".join(
+            f"{eng} {_ref.PLANET_HINDI[eng]}" for eng in _ref.PLANETS
+        ))
+        if pred.get("scope_note"):
+            st.caption(pred["scope_note"])
 
     # ---- 1. At a glance ----
     _step_heading(1, "At a glance", theme)
     st.markdown(pred.get("summary", pred.get("opening", "")))
     birth_intro = pred.get("birth_intro", [])
     if birth_intro:
-        st.markdown("**Birth snapshot**")
-        for line in birth_intro:
-            st.markdown(f"- {line}")
-
-    # Structured one-page style summary (identity, verdicts, working vs effort).
-    if pred.get("chart_explain"):
-        with st.expander("Clean structured summary (scan this first)", expanded=False):
-            from .explain_ui import render_chart_explain
-            render_chart_explain(
-                pred["chart_explain"], theme=theme, show_summary=True, show_timing=False,
-            )
+        st.caption(birth_intro[0].replace("**", ""))
 
     # ---- 2. Clear planetary brief (Career / Wealth / Family / Health) ----
     if pred.get("position_brief"):
@@ -454,28 +575,11 @@ def render_prediction_results(
 
     # ---- 4. Plain-language story ----
     if pred.get("narrative"):
-        _step_heading(4, "Your story in plain words", theme)
+        _step_heading(4, "Read more about one life area", theme)
         _render_narrative(pred, theme)
 
-    # ---- 5. Life areas by group ----
-    groups = pred.get("groups", {})
-    group_titles = [
-        ("Who you are", groups.get("who_you_are", [])),
-        ("What's working well", groups.get("working_well", [])),
-        ("What needs effort & attention", groups.get("needs_effort", [])),
-    ]
-    if any(items for _, items in group_titles):
-        _step_heading(5, "Life areas (detailed cards)", theme)
-        st.caption("Each card is one area of life. Open “Technical basis” only if you want the chart reason.")
-        for gtitle, items in group_titles:
-            if not items:
-                continue
-            with st.expander(gtitle, expanded=False):
-                for lp in items:
-                    _render_life_block(lp, theme)
-
     # ---- 6. Focus + timing + cautions ----
-    _step_heading(6, "Right now — focus, timing & watch points", theme)
+    _step_heading(5, "Right now \u2014 focus, timing & watch points", theme)
     st.markdown(f"**Your focus:** {pred['focus_intent']}")
     for fl in pred.get("focus_friendly", pred.get("focus_detail", [])):
         if isinstance(fl, dict):
@@ -535,8 +639,22 @@ def render_prediction_results(
                 st.warning(c)
 
     # ---- 7. Deeper signals (collapsed) ----
-    _step_heading(7, "Deeper chart signals (optional)", theme)
-    st.caption("Open these only if you want the underlying yogas, vargas, and combination details.")
+    _step_heading(6, "Go deeper (optional)", theme)
+    
+    groups = pred.get("groups", {})
+    group_titles = [
+        ("Who you are", groups.get("who_you_are", [])),
+        ("What's working well", groups.get("working_well", [])),
+        ("What needs effort & attention", groups.get("needs_effort", [])),
+    ]
+    if any(items for _, items in group_titles):
+        with st.expander("Detailed card for every life area", expanded=False):
+            for gtitle, items in group_titles:
+                if not items:
+                    continue
+                st.markdown(f"**{gtitle}**")
+                for lp in items:
+                    _render_life_block(lp, theme)
 
     with st.expander("Notable yogas", expanded=False):
         if pred.get("yogas"):
@@ -566,13 +684,18 @@ def render_prediction_results(
             )
 
     # ---- 8. Favourable + remedies + download ----
-    _step_heading(8, "Favourable elements & next steps", theme)
+    _step_heading(7, "Simple next steps", theme)
     lk = pred["lucky"]
     st.markdown(
-        f"Weekday **{lk['day']}** · Birth star **{lk['nakshatra']}** "
-        f"(lord {lk['nakshatra_lord']}) · Gemstone hint: {lk['gemstone_hint']}"
+        f"Supportive day **{lk['day']}** \u00b7 Birth star **{lk['nakshatra']}** "
+        f"(lord {lk['nakshatra_lord']})"
+        + (f" \u00b7 Mantra: *{lk['mantra_hint']}*" if lk.get("mantra_hint") else "")
     )
-    st.markdown("**Remedies**")
+    rem = pred.get("remedies_summary") or []
+    if rem:
+        st.markdown("**Planets worth supporting**")
+        for r in rem:
+            st.markdown(f"- **{r['planet']}** \u2014 {r['rationale']}")
     st.caption(pred.get("remedies_note", ""))
 
     if show_download:

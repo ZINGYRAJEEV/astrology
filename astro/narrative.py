@@ -79,10 +79,10 @@ def _foundation(name, lagna, moon_sign, nak, pada, nav_percent, nav_verdict) -> 
         else "a baseline that needs conscious support"
     )
     return (
-        f"{lead} a **{ref.sign_label(lagna)} Ascendant** with "
+        f"{lead} {ref.article(ref.sign_label(lagna))} **{ref.sign_label(lagna)} Ascendant** with "
         f"**{ref.planet_label('Moon')} in {ref.sign_label(moon_sign)}** "
-        f"({nak} nakshatra, pada {pada}). That pairs a {asc} outer nature "
-        f"with a {inner} inner drive. Your birth-quality score is "
+        f"({nak} nakshatra, pada {pada}). That pairs {ref.article(asc)} {asc} outer nature "
+        f"with {ref.article(inner)} {inner} inner drive. Your birth-quality score is "
         f"**{nav_percent:.0f}% ({nav_verdict})** — {scale} in this tradition, "
         f"where {ref.planet_label('Moon')} strength (Chandrabala) is the single "
         f"heaviest-weighted factor."

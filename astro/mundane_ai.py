@@ -7,6 +7,7 @@ product roadmap or market prediction.
 
 from __future__ import annotations
 
+from .reference import ordinal
 from datetime import datetime
 from typing import Dict, List
 
@@ -60,7 +61,7 @@ def _planet_theme(chart, strengths, name: str, role: str) -> Dict:
         "house_theme": _HOUSE_AI.get(p.house, "mixed themes"),
         "line": (
             f"{ref.planet_label(name)} ({role}) in {ref.sign_label(p.sign)} "
-            f"{p.house}th — {dig}; theme: {_HOUSE_AI.get(p.house, 'mixed')}."
+            f"{ordinal(p.house)} — {dig}; theme: {_HOUSE_AI.get(p.house, 'mixed')}."
         ),
     }
 

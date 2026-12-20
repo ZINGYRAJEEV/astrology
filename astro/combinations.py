@@ -9,6 +9,7 @@ Dasha — so treat the general notes as tendencies, not verdicts.
 
 from __future__ import annotations
 
+from .reference import ordinal
 from typing import Dict, List, Optional, Tuple
 
 from . import reference as ref
@@ -112,7 +113,7 @@ _PLANET_AREA = {
 
 
 def _ordinal(n: int) -> str:
-    return {1: "1st", 2: "2nd", 3: "3rd"}.get(n, f"{n}th")
+    return {1: "1st", 2: "2nd", 3: "3rd"}.get(n, f"{ordinal(n)}")
 
 # ---------------------------------------------------------------------------
 # Planet-in-house (Bhava Phala) — significance / merits / demerits

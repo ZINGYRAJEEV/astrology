@@ -10,6 +10,7 @@ Produces plain-language life predictions suitable for end users.
 
 from __future__ import annotations
 
+from .reference import ordinal
 from datetime import date, datetime
 from typing import Dict, List, Optional
 
@@ -380,7 +381,7 @@ def prediction_markdown(pred: Dict) -> str:
         lines.append("### How each planet shapes your behaviour")
         for pl in profile.get("placements", []):
             lines.append(
-                f"#### {pl['label']} · {pl['house']}th house · {pl['sign_label']}"
+                f"#### {pl['label']} · {ordinal(pl['house'])} house · {pl['sign_label']}"
             )
             lines.append(pl["nature"])
             if pl.get("behaviour_strengths"):

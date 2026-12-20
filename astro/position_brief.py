@@ -8,6 +8,7 @@ into long paragraphs.
 
 from __future__ import annotations
 
+from .reference import ordinal
 from datetime import datetime
 from typing import Dict, List, Optional
 
@@ -76,18 +77,18 @@ def _area_bullets(area: str, house: int, report, chart: Chart, strengths) -> Lis
     if report.verdict == "Supported":
         bullets.append(_bullet(
             f"{area} support is strong",
-            f"{ref.planet_label(lord)} rules this house and is {dig} in the {lord_h}th "
+            f"{ref.planet_label(lord)} rules this house and is {dig} in the {ordinal(lord_h)} "
             f"({theme}).",
         ))
     elif report.verdict == "Challenged":
         bullets.append(_bullet(
             f"{area} needs conscious effort",
-            f"{ref.planet_label(lord)} ({dig}) in the {lord_h}th — {theme} colours results.",
+            f"{ref.planet_label(lord)} ({dig}) in the {ordinal(lord_h)} — {theme} colours results.",
         ))
     else:
         bullets.append(_bullet(
             f"{area} is mixed — choices matter",
-            f"Lord {ref.planet_label(lord)} in the {lord_h}th ({dig}).",
+            f"Lord {ref.planet_label(lord)} in the {ordinal(lord_h)} ({dig}).",
         ))
 
     # Area-specific leads from classical house meaning + lord house.
@@ -97,7 +98,7 @@ def _area_bullets(area: str, house: int, report, chart: Chart, strengths) -> Lis
         elif lord_h in (6, 8, 12):
             bullets.append(_bullet(
                 "Work pressure or role shifts",
-                f"Career lord in {lord_h}th can bring competition, change, or foreign/remote work.",
+                f"Career lord in {ordinal(lord_h)} can bring competition, change, or foreign/remote work.",
             ))
         if dig in _STRONG:
             bullets.append(_bullet("Authority potential", "Strong career lord favours leadership roles."))
@@ -137,7 +138,7 @@ def _area_bullets(area: str, house: int, report, chart: Chart, strengths) -> Lis
         if chart.planets["Mars"].house in (1, 2, 4, 7, 8, 12):
             bullets.append(_bullet(
                 "Sibling / in-law karmas may activate",
-                f"Mars in {chart.planets['Mars'].house}th can heat family dynamics.",
+                f"Mars in {ordinal(chart.planets['Mars'].house)} can heat family dynamics.",
             ))
 
     elif area == "Health":
@@ -160,7 +161,7 @@ def _area_bullets(area: str, house: int, report, chart: Chart, strengths) -> Lis
     # Occupants of the house as short bullets.
     for occ in report.occupants[:3]:
         bullets.append(_bullet(
-            f"{ref.planet_label(occ)} in the {house}th",
+            f"{ref.planet_label(occ)} in the {ordinal(house)}",
             f"colours {area.lower()} with {ref.PLANET_SANSKRIT.get(occ, occ)} themes.",
         ))
 
@@ -185,18 +186,18 @@ def _key_positions(chart: Chart, houses) -> List[Dict[str, str]]:
                 "planet": name,
                 "text": (
                     f"{ref.planet_label(name)} in **{ref.sign_label(p.sign)}** "
-                    f"({p.house}th) → {_HOUSE_THEME_SHORT.get(p.house, '')}."
+                    f"({ordinal(p.house)}) → {_HOUSE_THEME_SHORT.get(p.house, '')}."
                 ),
             })
             continue
         if not ruled:
             continue
-        lords = " & ".join(f"{h}th" for h in ruled[:2])
+        lords = " & ".join(f"{ordinal(h)}" for h in ruled[:2])
         lines.append({
             "planet": name,
             "text": (
                 f"{ref.planet_label(name)} is **{lords} lord** for {ref.sign_label(lagna)} Lagna "
-                f"→ placed in {ref.sign_label(p.sign)} ({p.house}th)."
+                f"→ placed in {ref.sign_label(p.sign)} ({ordinal(p.house)})."
             ),
         })
     return lines[:5]
@@ -214,7 +215,7 @@ def _gochara_overlay(chart: Chart) -> List[Dict]:
         overlay.append({
             "line": (
                 f"{ref.planet_label(row['planet'])} in {ref.sign_label(row['sign'])} "
-                f"({h}th) →"
+                f"({ordinal(h)}) →"
             ),
             "effects": effects[:4],
             "favourable": row["favourable"],
@@ -297,7 +298,7 @@ def build_position_brief(chart: Chart) -> Dict:
     ll = chart.planets[lagna_lord]
     insight = (
         f"{ref.planet_label(lagna_lord)} rules your **{ref.sign_label(chart.lagna_sign)} Lagna** "
-        f"and sits in the **{ll.house}th** ({ref.sign_label(ll.sign)}). "
+        f"and sits in the **{ordinal(ll.house)}** ({ref.sign_label(ll.sign)}). "
         f"That placement is the **theme of how life opens for you** — "
         f"{_HOUSE_THEME_SHORT.get(ll.house, 'core direction')}."
     )

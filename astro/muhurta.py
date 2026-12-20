@@ -12,6 +12,7 @@ Rikta Tithis, Vishti (Bhadra) Karana, Amavasya and Maha Yoga Doshas.
 
 from __future__ import annotations
 
+from .reference import ordinal
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Dict, List, Optional, Set, Tuple
@@ -201,7 +202,7 @@ def _score_chandrabala(day_moon_sign_idx: int, natal_moon_sign_idx: int) -> Tupl
         return 0.92, f"Chandrabala strong — Moon in house {house} from your natal Moon.", None
     if house in {4, 8, 12}:
         return 0.30, f"Chandrabala weak — Moon in house {house} from your natal Moon.", \
-            f"Chandrabala weak (Moon {house}th from your Janma Rashi) — the heaviest-weighted factor."
+            f"Chandrabala weak (Moon {ordinal(house)} from your Janma Rashi) — the heaviest-weighted factor."
     return 0.58, f"Chandrabala moderate — Moon in house {house} from your natal Moon.", None
 
 

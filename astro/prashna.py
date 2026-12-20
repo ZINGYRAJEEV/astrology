@@ -8,6 +8,7 @@ plain reasons and a rough timing hint.
 
 from __future__ import annotations
 
+from .reference import ordinal
 from datetime import datetime
 from typing import Dict, List, Tuple
 
@@ -66,7 +67,7 @@ def _house_quality(chart: Chart, strengths, house: int) -> Tuple[float, List[str
     lord = chart.house_lord(house)
     dig = strengths[lord].dignity
     score = _DIGNITY_VAL.get(dig, 0.0)
-    reasons.append(f"{house}th lord {lord} is {dig.lower()}")
+    reasons.append(f"{ordinal(house)} lord {lord} is {dig.lower()}")
 
     lh = chart.planet_house(lord)
     if lh in _GOOD_PLACEMENT:
@@ -79,10 +80,10 @@ def _house_quality(chart: Chart, strengths, house: int) -> Tuple[float, List[str
     for occ in chart.occupants(house):
         if _is_benefic(occ):
             score += 0.6
-            reasons.append(f"benefic {occ} occupies the {house}th")
+            reasons.append(f"benefic {occ} occupies the {ordinal(house)}")
         else:
             score -= 0.5
-            reasons.append(f"malefic {occ} occupies the {house}th")
+            reasons.append(f"malefic {occ} occupies the {ordinal(house)}")
 
     for a in aspects_on_house(chart, house):
         if a["is_benefic"]:
@@ -194,21 +195,21 @@ def answer_prashna(
         if rahu_h in (3, 10, 11):
             tech_boost += 0.55
             reasons.append(
-                f"Rahu in {rahu_h}th — sudden tech, networks, foreign systems amplify the theme"
+                f"Rahu in {ordinal(rahu_h)} — sudden tech, networks, foreign systems amplify the theme"
             )
         elif rahu_h in _DUSTHANA:
             tech_boost -= 0.25
-            reasons.append(f"Rahu in {rahu_h}th — disruption with more volatility / opacity")
+            reasons.append(f"Rahu in {ordinal(rahu_h)} — disruption with more volatility / opacity")
         else:
-            reasons.append(f"Rahu in {rahu_h}th colours unconventional growth")
+            reasons.append(f"Rahu in {ordinal(rahu_h)} colours unconventional growth")
         if sat_h in (6, 10, 11) or sat.dignity in ("Own Sign", "Exalted", "Moolatrikona"):
             tech_boost += 0.35
             reasons.append(
-                f"Saturn ({sat.dignity}) in {sat_h}th — structure, regulation, and durable systems"
+                f"Saturn ({sat.dignity}) in {ordinal(sat_h)} — structure, regulation, and durable systems"
             )
         elif sat_h in _DUSTHANA and question_type != "ai_risk":
             tech_boost -= 0.2
-            reasons.append(f"Saturn in {sat_h}th — delays, compliance friction, slower maturity")
+            reasons.append(f"Saturn in {ordinal(sat_h)} — delays, compliance friction, slower maturity")
         if question_type == "ai_risk":
             # For risk questions, a strong 6th / hard Saturn–Rahu can mean "risk is real".
             # Keep house scoring as-is; clarify in reasons.

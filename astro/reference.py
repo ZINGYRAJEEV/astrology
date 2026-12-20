@@ -369,3 +369,16 @@ REMEDIES = {
         "charity": "Feed dogs; donate multi-coloured blankets.",
     },
 }
+
+
+def ordinal(n) -> str:
+    """1 -> '1st', 2 -> '2nd', 11 -> '11th' (used for house numbers in prose)."""
+    n = int(n)
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
+def article(phrase: str) -> str:
+    """'a' or 'an' for the phrase that follows (ignores markdown asterisks)."""
+    first = next((ch for ch in str(phrase) if ch.isalpha()), "")
+    return "an" if first.lower() in "aeiou" else "a"

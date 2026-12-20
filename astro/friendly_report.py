@@ -155,8 +155,6 @@ def format_personality_section(
     plain = (
         f"{nak.get('nature', 'You have a distinctive nature')}. "
         f"{nak.get('prediction', '')} "
-        f"You tend toward {av['varna'].lower()} temperament ({av['varna_meaning'].lower()}), "
-        f"with a {av['gana'].lower()} spiritual style and {av['yoni'].lower()} yoni energy. "
         f"{navaratna_context(nav_percent)}"
     )
     technical = (
@@ -243,8 +241,7 @@ def build_summary(name: str, life_predictions: List[Dict], nav_percent: float,
         tone = "strengths and challenges are fairly balanced"
     return (
         f"{who}, your chart shows {tone} for **{intent.lower()}**. "
-        f"Birth quality is {nav_percent:.0f}% by Panchang scoring. "
-        f"Each section below leads with plain meaning; technical details are optional."
+        f"Birth quality is {nav_percent:.0f}% by Panchang scoring."
     )
 
 
@@ -282,7 +279,6 @@ def enrich_prediction(pred: dict, birth_raw: dict) -> dict:
     if pred["lucky"].get("gemstone_hint"):
         pred["lucky"]["gemstone_hint"] = _ref.with_hindi_planets(pred["lucky"]["gemstone_hint"])
     pred["remedies_note"] = (
-        f"Open **Horoscope & Reading → Phase 3** for {pred.get('remedies_count', 0)} "
-        "detailed remedial measures (Upaye) — not included in this download."
+        "Full remedial measures (Upaye) are in **Horoscope & Reading → tab 5**."
     )
     return pred

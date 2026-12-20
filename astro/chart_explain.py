@@ -7,6 +7,7 @@ not essay walls. Designed to sit beside the D3 timing graphs.
 
 from __future__ import annotations
 
+from .reference import ordinal
 from datetime import date, datetime
 from typing import Dict, List, Optional
 
@@ -71,7 +72,7 @@ def _area_verdict_block(area: str, house: int, report, strengths) -> Dict:
     dig = report.lord_dignity
     theme = _HOUSE_THEME_SHORT.get(report.lord_house, "this area")
     bullets: List[str] = [
-        f"{_pl(lord)} rules this area and is {dig} in the {report.lord_house}th "
+        f"{_pl(lord)} rules this area and is {dig} in the {ordinal(report.lord_house)} "
         f"({theme})."
     ]
     if report.verdict == "Challenged":
@@ -116,7 +117,7 @@ def _planet_snapshot(chart: Chart, strengths) -> Dict:
         dig = strengths[name].dignity
         p = chart.planets[name]
         line = (
-            f"{_pl(name)} in {dig} ({p.house}th) → "
+            f"{_pl(name)} in {dig} ({ordinal(p.house)}) → "
             f"{ref.HOUSE_THEME.get(p.house, 'life themes')}"
         )
         if dig in _STRONG:
@@ -135,7 +136,7 @@ def _gochara_lines(chart: Chart, when: datetime) -> List[str]:
         h = row["house_from_moon"]
         effects = _GOCHARA_EFFECTS.get(h, ["Mixed results"])
         lines.append(
-            f"{_pl(row['planet'])} in {h}th from Moon: "
+            f"{_pl(row['planet'])} in {ordinal(h)} from Moon: "
             + ", ".join(e.lower() for e in effects[:2])
         )
     return lines[:5]
@@ -202,7 +203,7 @@ def _phase_area_lines(
 
     # One natal anchor line.
     out.append(
-        f"Natal cue: {_pl(r.lord)} ({r.lord_dignity}) in {r.lord_house}th colours {area.lower()}."
+        f"Natal cue: {_pl(r.lord)} ({r.lord_dignity}) in {ordinal(r.lord_house)} colours {area.lower()}."
     )
     return out[:4]
 
@@ -226,7 +227,7 @@ def _why_layers(chart: Chart, strengths, maha: str, antar: str) -> Dict:
         "maha": {
             "title": f"{_pl(maha)} Mahadasha — background theme",
             "placement": (
-                f"{_pl(maha)} sits in your {pm.house}th house "
+                f"{_pl(maha)} sits in your {ordinal(pm.house)} house "
                 f"({ref.sign_label(pm.sign)}, {strengths[maha].dignity})."
             ),
             "brings": [
@@ -235,14 +236,14 @@ def _why_layers(chart: Chart, strengths, maha: str, antar: str) -> Dict:
                 ref.HOUSE_THEME.get(pm.house, "life themes"),
             ],
             "quote": (
-                f"{_pl(maha)} in the {pm.house}th colours the whole chapter — "
+                f"{_pl(maha)} in the {ordinal(pm.house)} colours the whole chapter — "
                 f"{ref.HOUSE_SIGNIFICATION[pm.house].split('.')[0].lower()}."
             ),
         },
         "antar": {
             "title": f"{_pl(antar)} Antardasha — active flavour",
             "placement": (
-                f"{_pl(antar)} is {strengths[antar].dignity} in your {pa.house}th "
+                f"{_pl(antar)} is {strengths[antar].dignity} in your {ordinal(pa.house)} "
                 f"({ref.sign_label(pa.sign)})."
             ),
             "activates": [
@@ -251,7 +252,7 @@ def _why_layers(chart: Chart, strengths, maha: str, antar: str) -> Dict:
                 PLANET_DOMAIN.get(antar, "its natural themes"),
             ],
             "quote": (
-                f"{_pl(antar)} in the {pa.house}th activates "
+                f"{_pl(antar)} in the {ordinal(pa.house)} activates "
                 f"{ref.HOUSE_THEME.get(pa.house, 'these themes')} during the sub-period."
             ),
         },
@@ -281,7 +282,7 @@ def _explain_chapter(
         if i == 0:
             why_bits.append(
                 f"{_pl(antar)} ({strengths[antar].dignity}) sets the opening pace; "
-                f"{_pl(maha)} in {chart.planets[maha].house}th supplies the background drive."
+                f"{_pl(maha)} in {ordinal(chart.planets[maha].house)} supplies the background drive."
             )
         elif i == 1:
             why_bits.append(
@@ -482,12 +483,12 @@ def build_chart_explain(
                 f"{SIGN_TRAIT.get(moon.sign, 'distinctive')}"
             ),
             "chart_ruler": (
-                f"{_pl(lagna_lord)} in {ll.house}th "
+                f"{_pl(lagna_lord)} in {ordinal(ll.house)} "
                 f"({strengths[lagna_lord].dignity}) → "
                 f"{ref.HOUSE_THEME.get(ll.house, 'daily life themes')}"
             ),
             "quote": (
-                f"Your chart ruler {_pl(lagna_lord)} sits in the {ll.house}th house, "
+                f"Your chart ruler {_pl(lagna_lord)} sits in the {ordinal(ll.house)} house, "
                 f"which strongly colours how these traits play out in daily life."
             ),
         },

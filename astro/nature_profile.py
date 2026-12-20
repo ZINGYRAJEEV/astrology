@@ -6,6 +6,7 @@ how each planet-in-house placement colours day-to-day behaviour.
 
 from __future__ import annotations
 
+from .reference import ordinal
 from typing import Dict, List
 
 from . import reference as ref
@@ -43,12 +44,12 @@ def build_nature_profile(chart: Chart) -> Dict:
     lead = name if name != "Native" else "You"
 
     portrait = (
-        f"{lead} shows a **{ref.sign_label(lagna)} Ascendant** — outwardly "
+        f"{lead} shows {ref.article(ref.sign_label(lagna))} **{ref.sign_label(lagna)} Ascendant** — outwardly "
         f"{outer} — with **{ref.planet_label('Moon')} in {ref.sign_label(moon.sign)}** "
         f"({moon.nakshatra}, pada {moon.nakshatra_pada}), so the inner emotional style "
         f"is {inner}. Your chart ruler "
         f"**{ref.planet_label(lagna_lord)}** sits in the "
-        f"**{ll.house}th house** ({_HOUSE_BEHAVIOUR.get(ll.house, 'that life area')}) "
+        f"**{ordinal(ll.house)} house** ({_HOUSE_BEHAVIOUR.get(ll.house, 'that life area')}) "
         f"in {ref.sign_label(ll.sign)}, which strongly colours how these traits "
         f"play out in daily life."
     )
@@ -68,10 +69,10 @@ def build_nature_profile(chart: Chart) -> Dict:
         dignity = strengths[pname].dignity
         house_theme = _HOUSE_BEHAVIOUR.get(p.house, "this area of life")
         effect = info.get("effect") or (
-            f"{pname} in the {p.house}th house colours {house_theme}."
+            f"{pname} in the {ordinal(p.house)} house colours {house_theme}."
         )
         nature_line = (
-            f"{ref.planet_label(pname)} in the **{p.house}th house** "
+            f"{ref.planet_label(pname)} in the **{ordinal(p.house)} house** "
             f"({ref.sign_label(p.sign)}, {dignity}) — governs "
             f"{PLANET_DOMAIN.get(pname, 'its themes')}. {effect}"
         )

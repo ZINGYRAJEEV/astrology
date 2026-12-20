@@ -12,6 +12,7 @@ Detects the well-known yogas that shape a reading:
 
 from __future__ import annotations
 
+from .reference import ordinal
 from typing import Dict, List
 
 from . import reference as ref
@@ -79,7 +80,7 @@ def detect_yogas(chart: Chart) -> List[Dict]:
             "category": "Lunar",
             "tone": "benefic",
             "detail": (
-                f"Jupiter is in a kendra ({jup_h_from_moon}th) from the Moon — "
+                f"Jupiter is in a kendra ({ordinal(jup_h_from_moon)}) from the Moon — "
                 "intelligence, good reputation, and lasting respect."
             ),
         })
@@ -218,7 +219,7 @@ def detect_yogas(chart: Chart) -> List[Dict]:
                 "category": "Vipreet Raja",
                 "tone": "benefic",
                 "detail": (
-                    f"The {h}th lord {hl} sits in a dusthana (house {phouse(hl)}) — "
+                    f"The {ordinal(h)} lord {hl} sits in a dusthana (house {phouse(hl)}) — "
                     "adversity turns into eventual rise and resilience."
                 ),
             })

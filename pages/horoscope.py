@@ -235,45 +235,12 @@ with st.expander("Chart display options", expanded=False):
     varga = st.radio("Chart", ["D1 (Rashi)", "D9 (Navamsha)"], horizontal=True)
 varga_key = "D9" if varga.startswith("D9") else "D1"
 
-st.markdown(
-    """
-    <div class="card" style="border-color:rgba(167,139,250,0.28);margin-top:4px">
-      <b style="color:#e4defe">How to read this page</b>
-      <div class="subtle" style="margin-top:8px;line-height:1.65">
-        Follow the tabs left → right. Start with <b>Your Report</b> (plain-language full reading).
-        Use <b>Focus reading</b> for a short answer on your chosen topic.
-        Open <b>Chart / Evaluation / Synthesis</b> only when you want technical detail.
-        Use <b>Timing &amp; Transits</b> for dasha periods, then <b>Witness</b> for a reflective close.
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
-        <span class="pill">1 Your Report</span>
-        <span class="pill">2 Focus</span>
-        <span class="pill">3 Chart</span>
-        <span class="pill">4 Evaluation</span>
-        <span class="pill">5 Remedies</span>
-        <span class="pill">6 Timing</span>
-        <span class="pill">7 Witness</span>
-      </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+st.caption("Start with **1 Your Report**. Other tabs are for detail: Chart, Evaluation, Remedies, Timing.")
 
 
 def _tab_banner(step: str, title: str, purpose: str) -> None:
-    """One-line purpose card so each tab is self-explanatory."""
-    st.markdown(
-        f"""
-        <div class="card" style="border-color:rgba(167,139,250,0.22);margin-bottom:12px">
-          <div class="subtle" style="letter-spacing:2px;text-transform:uppercase">{step}</div>
-          <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#e4defe;margin-top:4px">
-            {title}
-          </div>
-          <div class="subtle" style="margin-top:6px;line-height:1.5">{purpose}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    """One-line purpose line so each tab is self-explanatory."""
+    st.markdown(f"**{title}** \u2014 {purpose}")
 
 
 tab_pred, tab0, tab1, tab2, tab3, tab4, tab5 = st.tabs([

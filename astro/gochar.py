@@ -11,6 +11,7 @@ benefic-house scheme. Flags the key life-timing transits:
 
 from __future__ import annotations
 
+from .reference import ordinal
 from datetime import datetime
 from typing import Dict, List, Optional
 
@@ -144,7 +145,7 @@ def gochar_report(chart: Chart, when: Optional[datetime] = None) -> Dict:
             "title": "Saturn transit",
             "tone": "favourable" if sat_h in GOCHARA_GOOD_HOUSES["Saturn"] else "neutral",
             "detail": (
-                f"Saturn in the {sat_h}th ({pos['Saturn']['sign']}) from your Moon — "
+                f"Saturn in the {ordinal(sat_h)} ({pos['Saturn']['sign']}) from your Moon — "
                 + ("a supportive Saturn phase for disciplined effort."
                    if sat_h in GOCHARA_GOOD_HOUSES["Saturn"]
                    else "a routine Saturn phase; steady effort is favoured.")
@@ -158,7 +159,7 @@ def gochar_report(chart: Chart, when: Optional[datetime] = None) -> Dict:
         "title": "Guru Gochar (Jupiter)",
         "tone": "favourable" if jup_good else "neutral",
         "detail": (
-            f"Jupiter in the {jup_h}th ({pos['Jupiter']['sign']}) from your Moon — "
+            f"Jupiter in the {ordinal(jup_h)} ({pos['Jupiter']['sign']}) from your Moon — "
             + ("auspicious for growth, marriage, children and fortune."
                if jup_good else "a quieter Jupiter phase; consolidate rather than expand.")
         ),
@@ -171,7 +172,7 @@ def gochar_report(chart: Chart, when: Optional[datetime] = None) -> Dict:
         "title": "Rahu–Ketu axis",
         "tone": "neutral",
         "detail": (
-            f"Rahu in the {rahu_h}th ({pos['Rahu']['sign']}) and Ketu in the {ketu_h}th "
+            f"Rahu in the {ordinal(rahu_h)} ({pos['Rahu']['sign']}) and Ketu in the {ordinal(ketu_h)} "
             f"({pos['Ketu']['sign']}) from your Moon — the axis of desire vs detachment "
             "for this ~18-month phase."
         ),

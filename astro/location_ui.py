@@ -101,10 +101,45 @@ def render_location_picker(
 
     mode = st.radio(
         mode_label,
-        ["Pick a city", "Use current location", "Manual lat/long"],
+        ["Search any town", "Pick a city", "Use current location", "Manual lat/long"],
         horizontal=True,
         key=f"{key_prefix}_place_mode",
     )
+
+    if mode == "Search any town":
+        from .placesearch import search_places
+        query = st.text_input(
+            f"{place_label} \u2014 type the town or city",
+            key=f"{key_prefix}_q", placeholder="e.g. Muzaffarpur, Thrissur, Leicester",
+            help="Searches about 34,000 towns and cities offline. Pick the right state/country from the list.",
+        )
+        results = search_places(query)
+        if len(query.strip()) < 2:
+            info = geo.resolve_place(
+                default_city if default_city in geo.PLACE_NAMES else geo.PLACE_NAMES[0]
+            )
+            st.warning(f"No town chosen yet \u2014 type one above. Until then results use {info.name}.")
+            lat, lon, label, tz_name = info.latitude, info.longitude, info.name, info.timezone
+        elif not results:
+            info = geo.resolve_place(
+                default_city if default_city in geo.PLACE_NAMES else geo.PLACE_NAMES[0]
+            )
+            st.warning(f"No match for \u201c{query}\u201d. Try another spelling, a nearby bigger town, "
+                       f"or use Manual lat/long. Until then results use {info.name}.")
+            lat, lon, label, tz_name = info.latitude, info.longitude, info.name, info.timezone
+        else:
+            pick = st.selectbox(
+                "Matching places", range(len(results)),
+                format_func=lambda i: results[i].label, key=f"{key_prefix}_pick",
+            )
+            chosen = results[pick]
+            lat, lon, label, tz_name = chosen.latitude, chosen.longitude, chosen.label, chosen.timezone
+        try:
+            off = geo.tz_offset_hours(tz_name, at_dt)
+        except Exception:
+            off = geo.tz_offset_hours(tz_name, datetime.now())
+        st.caption(geo.format_place_tz_caption(label, tz_name, off))
+        return float(lat), float(lon), label, tz_name, None
 
     if mode == "Pick a city":
         idx = (

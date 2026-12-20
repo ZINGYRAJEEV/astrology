@@ -48,20 +48,11 @@ elif choice == "Enter birth details":
                                    key="vp_bdate")
         with c2:
             b_time = st.time_input("Time of birth", value=time(12, 0), step=60, key="vp_btime")
-        b_mode = st.radio("Birth location", ["Pick a city", "Manual lat/long"],
-                          horizontal=True, key="vp_bplace_mode")
-        if b_mode == "Pick a city":
-            idx = geo.PLACE_NAMES.index("Rishikesh, India") if "Rishikesh, India" in geo.PLACE_NAMES else 0
-            bcity = st.selectbox("Birth place", geo.PLACE_NAMES, index=idx, key="vp_bcity")
-            binfo = geo.resolve_place(bcity)
-            blat, blon, bplace, btz_name, btz_manual = (
-                binfo.latitude, binfo.longitude, binfo.name, binfo.timezone, None)
-        else:
-            blat = st.number_input("Birth latitude", value=30.0869, format="%.4f", key="vp_blat")
-            blon = st.number_input("Birth longitude", value=78.2676, format="%.4f", key="vp_blon")
-            btz_manual = st.number_input("Birth time zone — IST hours from UTC", value=5.5, step=0.25,
-                                         format="%.2f", key="vp_btz")
-            bplace, btz_name = f"{blat:.3f},{blon:.3f}", None
+        from astro.location_ui import render_location_picker
+        blat, blon, bplace, btz_name, btz_manual = render_location_picker(
+            "vp_b", place_label="Birth place", mode_label="Birth location",
+            at_dt=datetime.combine(b_date, b_time),
+        )
         if btz_name:
             btz = geo.tz_offset_hours(btz_name, datetime.combine(b_date, b_time))
         else:

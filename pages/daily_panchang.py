@@ -40,29 +40,16 @@ with st.sidebar:
     use_now = st.checkbox("Show Panchang at current time (not sunrise)", value=False)
 
     st.markdown("### Location")
-    place_mode = st.radio(
-        "Location", ["Pick a city", "Manual lat/long"], horizontal=True,
+    from astro.location_ui import render_location_picker
+    lat, lon, place_label, _tz_name, _tz_manual = render_location_picker(
+        "pan", place_label="Place", mode_label="Find your place",
+        at_dt=datetime.combine(p_date, datetime.now().time()),
     )
-    if place_mode == "Pick a city":
-        place_name = st.selectbox("Place", geo.PLACE_NAMES, index=0)
-        place_info = geo.resolve_place(place_name)
-        lat, lon, place_label = (
-            place_info.latitude, place_info.longitude, place_info.name,
-        )
-        tz_off = geo.tz_offset_hours(
-            place_info.timezone, datetime.combine(p_date, datetime.now().time()))
-        st.caption(
-            f"{place_label} \u00b7 {geo.format_tz_label(tz_off, timezone_name=place_info.timezone)}"
-        )
+    if _tz_name:
+        tz_off = geo.tz_offset_hours(_tz_name, datetime.combine(p_date, datetime.now().time()))
     else:
-        lat = st.number_input("Latitude", value=30.0869, format="%.4f")
-        lon = st.number_input("Longitude", value=78.2676, format="%.4f")
-        tz_off = st.number_input(
-            "Time zone — IST hours from UTC", value=5.5, step=0.25, format="%.2f",
-            help="India Standard Time (IST) is 5.5. Change only outside India.",
-        )
-        place_label = f"{lat:.3f},{lon:.3f}"
-        place_name = place_label
+        tz_off = _tz_manual if _tz_manual is not None else geo.IST_OFFSET_HOURS
+    place_name = place_label
 
     place_hi = place_name.split(",")[0]
     alt = 400 if "Rishikesh" in place_name else 200

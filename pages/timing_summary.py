@@ -8,6 +8,7 @@ import streamlit as st
 
 from astro import geo
 from astro import persistence
+from astro.active_chart import active_options, is_active_choice, get_active_birth
 from astro.chart_engine import BirthData, compute_chart
 from astro.timing_summary import build_timing_summary, timing_summary_markdown
 from astro.timing_viz import render_timing_viz
@@ -37,13 +38,15 @@ render_telegram_settings(expanded=False, key_prefix="tg_timing")
 
 st.markdown("### Whose chart?")
 saved = persistence.list_charts()
-options = ["Enter birth details"] + [f"{c['name']} — {c['summary']}" for c in saved]
+options = active_options() + ["Enter birth details"] + [f"{c['name']} — {c['summary']}" for c in saved]
 # Prefer a saved chart when available so the map appears with one click.
-default_idx = 1 if len(options) > 1 else 0
+default_idx = 0 if active_options() else (1 if len(options) > 1 else 0)
 choice = st.selectbox("Chart", options, index=default_idx, key="ts_choice")
 
 birth = None
-if choice == "Enter birth details":
+if is_active_choice(choice):
+    birth = get_active_birth()
+elif choice == "Enter birth details":
     with st.expander("Birth details", expanded=True):
         name = st.text_input("Name", key="ts_name", placeholder="Your name")
         c1, c2 = st.columns(2)
@@ -71,7 +74,7 @@ if choice == "Enter birth details":
             tz_offset=btz, place=bplace,
         )
 else:
-    sel = saved[options.index(choice) - 1]
+    sel = saved[options.index(choice) - 1 - len(active_options())]
     birth = persistence.load_birth(sel["id"])
 
 c1, c2 = st.columns(2)

@@ -10,6 +10,7 @@ import streamlit as st
 
 from astro import geo
 from astro import persistence
+from astro.active_chart import active_options, is_active_choice, get_active_birth
 from astro import reference as ref
 from astro.chart_engine import BirthData, compute_chart
 from astro.combinations import (
@@ -184,11 +185,13 @@ with tab_lords:
 with tab_chart:
     st.markdown("### See the combinations in your own chart")
     saved = persistence.list_charts()
-    options = ["Enter birth details"] + [f"{c['name']} — {c['summary']}" for c in saved]
+    options = active_options() + ["Enter birth details"] + [f"{c['name']} — {c['summary']}" for c in saved]
     choice = st.selectbox("Chart", options, key="cm_choice")
 
     birth = None
-    if choice == "Enter birth details":
+    if is_active_choice(choice):
+        birth = get_active_birth()
+    elif choice == "Enter birth details":
         with st.expander("Birth details", expanded=True):
             name = st.text_input("Name", key="cm_name", placeholder="Your name")
             d1, d2 = st.columns(2)
@@ -222,7 +225,7 @@ with tab_chart:
                 tz_offset=btz, place=bplace,
             )
     else:
-        sel = saved[options.index(choice) - 1]
+        sel = saved[options.index(choice) - 1 - len(active_options())]
         birth = persistence.load_birth(sel["id"])
 
     if st.button("Show my combinations", type="primary", use_container_width=True):

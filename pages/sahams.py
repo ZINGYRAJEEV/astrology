@@ -8,6 +8,7 @@ import streamlit as st
 
 from astro import geo
 from astro import persistence
+from astro.active_chart import active_options, is_active_choice, get_active_birth
 from astro.chart_engine import BirthData, compute_chart
 from astro.sahams import compute_sahams, is_day_birth, sahams_markdown
 
@@ -31,11 +32,13 @@ st.caption(
 
 st.markdown("### Whose chart?")
 saved = persistence.list_charts()
-options = ["Enter birth details"] + [f"{c['name']} — {c['summary']}" for c in saved]
+options = active_options() + ["Enter birth details"] + [f"{c['name']} — {c['summary']}" for c in saved]
 choice = st.selectbox("Chart", options, key="sh_choice")
 
 birth = None
-if choice == "Enter birth details":
+if is_active_choice(choice):
+    birth = get_active_birth()
+elif choice == "Enter birth details":
     with st.expander("Birth details", expanded=True):
         name = st.text_input("Name", key="sh_name", placeholder="Your name")
         c1, c2 = st.columns(2)
@@ -69,7 +72,7 @@ if choice == "Enter birth details":
             tz_offset=btz, place=bplace,
         )
 else:
-    sel = saved[options.index(choice) - 1]
+    sel = saved[options.index(choice) - 1 - len(active_options())]
     birth = persistence.load_birth(sel["id"])
 
 if st.button("Compute Sahams", type="primary", use_container_width=True):

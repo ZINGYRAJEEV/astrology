@@ -7,6 +7,7 @@ own URL, so existing bookmarks continue to work.
 import streamlit as st
 
 from astro.theme import apply_theme
+from astro.active_chart import render_sidebar_chip
 
 
 def _page(path, title, icon, default=False):
@@ -46,4 +47,5 @@ pg = st.navigation({
     ],
 })
 apply_theme()
+render_sidebar_chip()
 pg.run()

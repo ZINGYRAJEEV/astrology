@@ -15,13 +15,9 @@ st.set_page_config(page_title="Festivals & Vrats", page_icon="\U0001fa94", layou
 st.markdown(
     """
     <style>
-      .stApp { background: linear-gradient(180deg,#070912,#0c1020); color:#e8ebf2; }
-      h1,h2,h3 { color:#f5c542 !important; font-family:'Georgia',serif; }
-      .pcard { background:rgba(28,33,54,0.55); border:1px solid rgba(245,197,66,0.14);
-               border-radius:16px; padding:14px 18px; margin-bottom:10px; }
-      .tag-festival { background:#f5c542;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px; }
-      .tag-vrat { background:#8fbcff;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px; }
-      .tag-sankranti { background:#ffa86b;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px; }
+      .tag-festival {background:#f5c542;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
+      .tag-vrat {background:#8fbcff;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
+      .tag-sankranti {background:#ffa86b;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
     </style>
     """,
     unsafe_allow_html=True,

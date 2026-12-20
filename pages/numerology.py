@@ -15,55 +15,26 @@ st.set_page_config(page_title="Numerology", page_icon="🔢", layout="wide")
 st.markdown(
     """
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap');
+      700&family=DM+Sans:wght@400;500;600&display=swap');
 
-      :root {
-        --ink:#e8ebf2; --muted:#9aa3b8; --gold:#f5c542; --gold-soft:#ffe9a8;
+      :root {--ink:#e8ebf2; --muted:#9aa3b8; --gold:#f5c542; --gold-soft:#ffe9a8;
         --panel:rgba(28,33,54,0.55); --border:rgba(245,197,66,0.16);
-        --ok:#6fcf97; --warn:#f2c94c; --bad:#ef6b6b;
-      }
-      .stApp, [data-testid="stAppViewContainer"] {
-        background:
-          radial-gradient(900px 480px at 10% -8%, rgba(86,160,255,0.14), transparent 55%),
-          radial-gradient(800px 420px at 92% 0%, rgba(245,197,66,0.10), transparent 50%),
-          linear-gradient(180deg,#070912,#0c1020);
-        color: var(--ink);
-        font-family: 'DM Sans', system-ui, sans-serif;
-      }
-      [data-testid="stHeader"] { background: transparent; }
-      h1,h2,h3 { font-family:'Cormorant Garamond',serif !important; color:var(--gold) !important; }
-      .hero {
-        font-family:'Cormorant Garamond',serif; font-size:48px; font-weight:700;
+        --ok:#6fcf97; --warn:#f2c94c; --bad:#ef6b6b;}
+      .hero {font-family:'Cormorant Garamond',serif; font-size:48px; font-weight:700;
         line-height:1.05; margin:0;
         background: linear-gradient(120deg,#fff 8%, var(--gold) 55%, #9ec5ff 95%);
-        -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-      }
-      .hero-sub { color:var(--muted); font-size:16px; max-width:640px; margin-top:8px; }
-      .num-card {
-        background: var(--panel); border:1px solid var(--border); border-radius:18px;
-        padding:18px 18px 16px; height:100%; backdrop-filter:blur(8px);
-      }
-      .num-big {
-        font-family:'Cormorant Garamond',serif; font-size:44px; font-weight:700;
-        color:var(--gold-soft); line-height:1; margin:6px 0 4px;
-      }
-      .num-label { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-      .num-sub { color:#cbd2e0; font-size:14px; margin-top:4px; }
-      .pill {
-        display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px;
-        border:1px solid var(--border); color:#cbd2e0; margin-right:6px;
-      }
-      .pill-ok { background:rgba(111,207,151,0.18); color:var(--ok); border-color:rgba(111,207,151,0.35); }
-      .pill-warn { background:rgba(242,201,76,0.16); color:var(--warn); border-color:rgba(242,201,76,0.35); }
-      .section-card {
-        background: var(--panel); border:1px solid var(--border); border-radius:16px;
-        padding:16px 18px; margin-bottom:10px;
-      }
-      .muted { color:var(--muted); font-size:13px; }
-      .stButton > button[kind="primary"] {
-        background: linear-gradient(135deg,#f5c542,#e7a93b); color:#1a1407;
-        border:none; font-weight:600; border-radius:12px;
-      }
+        -webkit-background-clip:text; -webkit-text-fill-color:transparent;}
+      .num-card {background: var(--panel); border:1px solid var(--border); border-radius:18px;
+        padding:18px 18px 16px; height:100%;}
+      .num-big {font-family:'Cormorant Garamond',serif; font-size:44px; font-weight:700;
+        color:var(--gold-soft); line-height:1; margin:6px 0 4px;}
+      .num-label {font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);}
+      .num-sub {color:#cbd2e0; font-size:14px; margin-top:4px;}
+      .pill-ok {background:rgba(111,207,151,0.18); color:var(--ok); border-color:rgba(111,207,151,0.35);}
+      .pill-warn {background:rgba(242,201,76,0.16); color:var(--warn); border-color:rgba(242,201,76,0.35);}
+      .section-card {background: var(--panel); border:1px solid var(--border); border-radius:16px;
+        padding:16px 18px; margin-bottom:10px;}
+      .muted {color:var(--muted); font-size:13px;}
     </style>
     """,
     unsafe_allow_html=True,

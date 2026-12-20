@@ -16,13 +16,9 @@ st.set_page_config(page_title="Yoga Detector", page_icon="\U0001f9ff", layout="w
 st.markdown(
     """
     <style>
-      .stApp { background: linear-gradient(180deg,#070912,#0c1020); color:#e8ebf2; }
-      h1,h2,h3 { color:#f5c542 !important; font-family:'Georgia',serif; }
-      .pcard { background:rgba(28,33,54,0.55); border:1px solid rgba(245,197,66,0.14);
-               border-radius:16px; padding:14px 18px; margin-bottom:10px; }
-      .benefic { border-left:4px solid #6fcf97; }
-      .malefic { border-left:4px solid #ef6b6b; }
-      .mixed { border-left:4px solid #f2c94c; }
+      .benefic {border-left:4px solid #6fcf97;}
+      .malefic {border-left:4px solid #ef6b6b;}
+      .mixed {border-left:4px solid #f2c94c;}
     </style>
     """,
     unsafe_allow_html=True,

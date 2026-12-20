@@ -16,10 +16,7 @@ st.set_page_config(page_title="Divisional Charts", page_icon="\U0001f9e9", layou
 st.markdown(
     """
     <style>
-      .stApp { background: linear-gradient(180deg,#070912,#0c1020); color:#e8ebf2; }
-      h1,h2,h3 { color:#f5c542 !important; font-family:'Georgia',serif; }
-      .pcard { background:rgba(28,33,54,0.55); border:1px solid rgba(245,197,66,0.14);
-               border-radius:16px; padding:14px 18px; margin-bottom:10px; }
+
     </style>
     """,
     unsafe_allow_html=True,

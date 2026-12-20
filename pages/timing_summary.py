@@ -21,10 +21,7 @@ st.set_page_config(page_title="Timing Summary", page_icon="\U0001f4c8", layout="
 st.markdown(
     """
     <style>
-      .stApp { background: linear-gradient(180deg,#070912,#0c1020); color:#e8ebf2; }
-      h1,h2,h3 { color:#f5c542 !important; font-family:'Georgia',serif; }
-      .pcard { background:rgba(28,33,54,0.55); border:1px solid rgba(245,197,66,0.14);
-               border-radius:16px; padding:16px 20px; margin-bottom:10px; }
+
     </style>
     """,
     unsafe_allow_html=True,
@@ -89,25 +86,26 @@ with c2:
 run = st.button("Build timing map", type="primary", use_container_width=True)
 # Auto-build once a chart is chosen (saved charts or filled birth form).
 if run or birth is not None:
+    # ts_asof / ts_horizon are widget keys: Streamlit owns them, so they must
+    # not be assigned after the widgets are instantiated (that raised
+    # StreamlitAPIException).
     st.session_state["ts_birth"] = birth
-    st.session_state["ts_asof"] = as_of
-    st.session_state["ts_horizon"] = horizon
 
 if "ts_birth" not in st.session_state or st.session_state["ts_birth"] is None:
     st.info("Pick a saved chart (or enter birth details), then the map builds automatically.")
     st.stop()
 
 chart = compute_chart(st.session_state["ts_birth"])
-when = datetime.combine(st.session_state["ts_asof"], time(12, 0))
+when = datetime.combine(as_of, time(12, 0))
 summary = build_timing_summary(
-    chart, when=when, horizon_years=float(st.session_state["ts_horizon"]),
+    chart, when=when, horizon_years=float(horizon),
 )
 
 # Telegram alert once per chart/as-of/horizon in this browser session.
 _b = st.session_state["ts_birth"]
 _once = (
     f"timing:{getattr(_b, 'name', '')}:{_b.year}-{_b.month}-{_b.day}:"
-    f"{st.session_state['ts_asof']}:{st.session_state['ts_horizon']}"
+    f"{as_of}:{horizon}"
 )
 _ok, _detail = notify_scan_complete(
     "timing",
@@ -137,7 +135,7 @@ st.markdown("### Graphs")
 render_timing_viz(summary, height=860)
 
 explain = build_chart_explain(
-    chart, when=when, horizon_years=float(st.session_state["ts_horizon"]), timing=summary,
+    chart, when=when, horizon_years=float(horizon), timing=summary,
 )
 st.markdown("---")
 render_chart_explain(explain, theme="default", show_summary=True)

@@ -22,18 +22,8 @@ st.set_page_config(page_title="Daily Panchang", page_icon="\U0001f4c5", layout="
 st.markdown(
     """
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600&display=swap');
-      .stApp { background: linear-gradient(180deg,#070912,#0c1020); color:#e8ebf2; font-family:Inter,sans-serif; }
-      h1,h2,h3 { font-family:'Cormorant Garamond',serif !important; color:#f5c542 !important; }
-      .pcard { background:rgba(28,33,54,0.55); border:1px solid rgba(245,197,66,0.14);
-               border-radius:16px; padding:16px 20px; margin-bottom:10px; backdrop-filter:blur(8px); }
-      .plimb { font-size:22px; font-weight:700; color:#ffe9a8; font-family:'Cormorant Garamond',serif; }
-      .psub { color:#9aa3b8; font-size:13px; }
-      .phero { font-family:'Cormorant Garamond',serif; font-size:48px; font-weight:700;
-               background:linear-gradient(120deg,#fff,#f5c542); -webkit-background-clip:text;
-               -webkit-text-fill-color:transparent; }
-      .inausp { border-color:rgba(239,107,107,0.35) !important; }
-      .ausp { border-color:rgba(111,207,151,0.35) !important; }
+      700&family=Inter:wght@400;600&display=swap');
+      .stApp {background: linear-gradient(180deg,#070912,#0c1020); color:#e8ebf2; font-family:Inter,sans-serif;}
     </style>
     """,
     unsafe_allow_html=True,

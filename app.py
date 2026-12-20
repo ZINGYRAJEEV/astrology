@@ -1,98 +1,49 @@
-"""Jyotish Darshan — navigation entrypoint."""
+"""Jyotish Darshan — navigation entrypoint.
+
+Pages are grouped by what the visitor is trying to do. Every page keeps its
+own URL, so existing bookmarks continue to work.
+"""
 
 import streamlit as st
 
-pg = st.navigation([
-    st.Page(
-        "pages/horoscope.py",
-        title="Horoscope & Reading",
-        icon="\u2728",
-        default=True,
-    ),
-    st.Page(
-        "pages/timing_summary.py",
-        title="Timing Summary",
-        icon="\U0001f4c8",
-    ),
-    st.Page(
-        "pages/telegram_alerts.py",
-        title="Telegram Alerts",
-        icon="\U0001f4f1",
-    ),
-    st.Page(
-        "pages/today_dashboard.py",
-        title="Today for You",
-        icon="\U0001f31e",
-    ),
-    st.Page(
-        "pages/daily_panchang.py",
-        title="Daily Panchang",
-        icon="\U0001f4c5",
-    ),
-    st.Page(
-        "pages/festival_calendar.py",
-        title="Festivals & Vrats",
-        icon="\U0001fa94",
-    ),
-    st.Page(
-        "pages/life_prediction.py",
-        title="Life Prediction",
-        icon="\U0001f52e",
-    ),
-    st.Page(
-        "pages/muhurta_finder.py",
-        title="Muhurta Finder",
-        icon="\U0001f550",
-    ),
-    st.Page(
-        "pages/transits_timing.py",
-        title="Transits & Timing",
-        icon="\U0001fa90",
-    ),
-    st.Page(
-        "pages/yoga_detector.py",
-        title="Yoga Detector",
-        icon="\U0001f9ff",
-    ),
-    st.Page(
-        "pages/divisional_charts.py",
-        title="Divisional Charts",
-        icon="\U0001f9e9",
-    ),
-    st.Page(
-        "pages/varshaphal.py",
-        title="Varshaphal (Annual)",
-        icon="\U0001f382",
-    ),
-    st.Page(
-        "pages/prashna.py",
-        title="Prashna (Horary)",
-        icon="\U0001f52e",
-    ),
-    st.Page(
-        "pages/ai_future.py",
-        title="AI & Tech Themes",
-        icon="\U0001f916",
-    ),
-    st.Page(
-        "pages/sahams.py",
-        title="Sahams",
-        icon="\U0001f3af",
-    ),
-    st.Page(
-        "pages/combinations.py",
-        title="Planetary Combinations",
-        icon="\U0001fa90",
-    ),
-    st.Page(
-        "pages/horoscope_matching.py",
-        title="Horoscope Matching",
-        icon="\U0001f491",
-    ),
-    st.Page(
-        "pages/numerology.py",
-        title="Numerology",
-        icon="\U0001f522",
-    ),
-])
+from astro.theme import apply_theme
+
+
+def _page(path, title, icon, default=False):
+    return st.Page(path, title=title, icon=icon, default=default)
+
+
+pg = st.navigation({
+    "Start here": [
+        _page("pages/horoscope.py", "Horoscope & Reading", "\u2728", default=True),
+        _page("pages/life_prediction.py", "Life Prediction", "\U0001f52e"),
+        _page("pages/daily_panchang.py", "Daily Panchang", "\U0001f4c5"),
+    ],
+    "Today & calendar": [
+        _page("pages/today_dashboard.py", "Today for You", "\U0001f31e"),
+        _page("pages/festival_calendar.py", "Festivals & Vrats", "\U0001fa94"),
+        _page("pages/muhurta_finder.py", "Muhurta Finder", "\U0001f550"),
+    ],
+    "Timing & forecasts": [
+        _page("pages/timing_summary.py", "Timing Summary", "\U0001f4c8"),
+        _page("pages/transits_timing.py", "Transits & Timing", "\U0001fa90"),
+        _page("pages/varshaphal.py", "Varshaphal (Annual)", "\U0001f382"),
+    ],
+    "Explore your chart": [
+        _page("pages/divisional_charts.py", "Divisional Charts", "\U0001f9e9"),
+        _page("pages/yoga_detector.py", "Yoga Detector", "\U0001f9ff"),
+        _page("pages/combinations.py", "Planetary Combinations", "\U0001fa90"),
+        _page("pages/sahams.py", "Sahams", "\U0001f3af"),
+    ],
+    "Questions & more": [
+        _page("pages/prashna.py", "Prashna (Horary)", "\u2753"),
+        _page("pages/ai_future.py", "AI & Tech Themes", "\U0001f916"),
+        _page("pages/horoscope_matching.py", "Horoscope Matching", "\U0001f491"),
+        _page("pages/numerology.py", "Numerology", "\U0001f522"),
+    ],
+    "Settings": [
+        _page("pages/telegram_alerts.py", "Telegram Alerts", "\U0001f4f1"),
+    ],
+})
+apply_theme()
 pg.run()

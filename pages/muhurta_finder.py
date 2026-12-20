@@ -15,16 +15,12 @@ st.set_page_config(page_title="Muhurta Finder", page_icon="\U0001f550", layout="
 st.markdown(
     """
     <style>
-      .stApp { background: linear-gradient(180deg,#070912,#0c1020); color:#e8ebf2; }
-      h1,h2,h3 { color:#f5c542 !important; font-family:'Georgia',serif; }
-      .pcard { background:rgba(28,33,54,0.55); border:1px solid rgba(245,197,66,0.14);
-               border-radius:16px; padding:16px 20px; margin-bottom:10px; }
-      .chip-ok { background:#6fcf97;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px; }
-      .chip-mix { background:#f2c94c;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px; }
-      .chip-bad { background:#ef6b6b;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px; }
-      .win { display:inline-block; background:rgba(111,207,151,0.12);
+      .chip-ok {background:#6fcf97;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
+      .chip-mix {background:#f2c94c;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
+      .chip-bad {background:#ef6b6b;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
+      .win {display:inline-block; background:rgba(111,207,151,0.12);
              border:1px solid rgba(111,207,151,0.35); border-radius:999px;
-             padding:3px 12px; margin:3px 4px 0 0; font-size:13px; }
+             padding:3px 12px; margin:3px 4px 0 0; font-size:13px;}
     </style>
     """,
     unsafe_allow_html=True,

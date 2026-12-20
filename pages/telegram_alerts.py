@@ -12,8 +12,7 @@ st.set_page_config(page_title="Telegram Alerts", page_icon="\U0001f4f1", layout=
 st.markdown(
     """
     <style>
-      .stApp { background: linear-gradient(180deg,#070912,#0c1020); color:#e8ebf2; }
-      h1,h2,h3 { color:#f5c542 !important; font-family:'Georgia',serif; }
+
     </style>
     """,
     unsafe_allow_html=True,

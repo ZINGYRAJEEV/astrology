@@ -43,134 +43,12 @@ st.set_page_config(page_title="Horoscope & Reading", page_icon="\u2728", layout=
 st.markdown(
     """
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+      600;700&family=Inter:wght@300;400;500;600;700&display=swap');
 
-      :root {
-        --gold:#f5c542; --gold-soft:#ffe9a8; --ink:#e8ebf2; --muted:#9aa3b8;
+      :root {--gold:#f5c542; --gold-soft:#ffe9a8; --ink:#e8ebf2; --muted:#9aa3b8;
         --bg0:#070912; --bg1:#0c1020; --panel:rgba(28,33,54,0.55);
-        --border:rgba(245,197,66,0.14); --green:#6fcf97; --red:#ef6b6b; --amber:#f2c94c;
-      }
-
-      /* Cosmic gradient backdrop with a soft starfield glow. */
-      .stApp, [data-testid="stAppViewContainer"] {
-        background:
-          radial-gradient(1200px 600px at 15% -10%, rgba(123,97,255,0.18), transparent 60%),
-          radial-gradient(1000px 500px at 90% 0%, rgba(245,197,66,0.10), transparent 55%),
-          radial-gradient(800px 800px at 80% 110%, rgba(86,160,255,0.10), transparent 60%),
-          linear-gradient(180deg, var(--bg0), var(--bg1));
-        background-attachment: fixed;
-        color: var(--ink);
-        font-family: 'Inter', system-ui, sans-serif;
-      }
-      [data-testid="stHeader"] { background: transparent; }
-
-      /* Sidebar as a frosted glass panel. */
-      [data-testid="stSidebar"] {
-        background: rgba(10,13,26,0.75);
-        backdrop-filter: blur(14px);
-        border-right: 1px solid var(--border);
-      }
-      [data-testid="stSidebar"] * { color: var(--ink) !important; }
-
-      /* Body text contrast. */
-      .stApp p, .stApp li, .stApp span, .stApp label,
-      .stMarkdown, [data-testid="stMarkdownContainer"] { color: var(--ink); }
-      [data-testid="stCaptionContainer"], .stCaption { color: var(--muted) !important; }
-
-      h1, h2, h3, h4 {
-        font-family: 'Cormorant Garamond', serif !important;
-        color: var(--gold) !important; letter-spacing: .3px; font-weight: 700;
-      }
-
-      /* Tabs as a modern segmented control. */
-      [data-baseweb="tab-list"] {
-        gap: 6px; background: rgba(255,255,255,0.03);
-        padding: 6px; border-radius: 14px; border: 1px solid var(--border);
-      }
-      button[data-baseweb="tab"] {
-        background: transparent; border-radius: 10px; padding: 8px 16px;
-        color: var(--muted); font-weight: 600; font-family:'Inter';
-      }
-      button[data-baseweb="tab"][aria-selected="true"] {
-        background: linear-gradient(135deg, rgba(245,197,66,0.22), rgba(123,97,255,0.18));
-        color: var(--gold-soft) !important;
-        box-shadow: inset 0 0 0 1px var(--border);
-      }
-      [data-baseweb="tab-highlight"], [data-baseweb="tab-border"] { background: transparent !important; }
-
-      /* Buttons. */
-      .stButton > button, .stDownloadButton > button {
-        border-radius: 12px; border: 1px solid var(--border);
-        background: rgba(255,255,255,0.04); color: var(--ink);
-        font-weight: 600; transition: all .18s ease;
-      }
-      .stButton > button:hover, .stDownloadButton > button:hover {
-        border-color: var(--gold); color: var(--gold-soft);
-        transform: translateY(-1px); box-shadow: 0 6px 20px rgba(245,197,66,0.12);
-      }
-      .stButton > button[kind="primary"] {
-        background: linear-gradient(135deg, #f5c542, #e7a93b);
-        color: #1a1407; border: none;
-        box-shadow: 0 8px 24px rgba(245,197,66,0.28);
-      }
-
-      /* Inputs. */
-      [data-baseweb="input"], [data-baseweb="select"] > div, .stDateInput input, .stTimeInput input {
-        border-radius: 10px !important;
-      }
-
-      /* Expanders + dataframes as glass. */
-      [data-testid="stExpander"] {
-        border: 1px solid var(--border); border-radius: 14px;
-        background: var(--panel); backdrop-filter: blur(8px); overflow: hidden;
-      }
-      [data-testid="stDataFrame"] { border-radius: 12px; overflow: hidden; }
-
-      /* Custom components. */
-      .verdict-Supported { color: var(--green); font-weight: 700; }
-      .verdict-Challenged { color: var(--red); font-weight: 700; }
-      .verdict-Mixed { color: var(--amber); font-weight: 700; }
-      .pill { display:inline-block; padding:3px 12px; border-radius:999px;
-              font-size:12px; margin:2px; background:rgba(255,255,255,0.06);
-              border:1px solid var(--border); color:#cbd2e0; }
-      .card {
-        background: var(--panel); border: 1px solid var(--border);
-        border-radius: 16px; padding: 16px 20px; margin-bottom: 12px;
-        color: var(--ink); backdrop-filter: blur(10px);
-        box-shadow: 0 8px 30px rgba(0,0,0,0.25);
-        transition: transform .18s ease, border-color .18s ease;
-      }
-      .card:hover { transform: translateY(-2px); border-color: rgba(245,197,66,0.30); }
-      .card b { color: #fff; }
-      .metric-big {
-        font-size: 34px; font-weight: 700; font-family:'Cormorant Garamond',serif;
-        background: linear-gradient(135deg, var(--gold), var(--gold-soft));
-        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      }
-      .subtle { color: var(--muted); font-size: 13px; letter-spacing:.3px; }
-
-      /* Hero + feature cards (landing). */
-      .hero-title {
-        font-family:'Cormorant Garamond',serif; font-size: 64px; font-weight:700;
-        line-height:1.05; margin:0;
-        background: linear-gradient(120deg,#fff 10%, var(--gold) 50%, #b89bff 90%);
-        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      }
-      .hero-sub { color: var(--muted); font-size:18px; margin-top:10px; max-width:680px; }
-      .feature {
-        background: var(--panel); border:1px solid var(--border); border-radius:18px;
-        padding:22px; height:100%; backdrop-filter: blur(10px);
-        transition: transform .2s ease, border-color .2s ease;
-      }
-      .feature:hover { transform: translateY(-4px); border-color: rgba(245,197,66,0.35); }
-      .feature .num { font-family:'Cormorant Garamond',serif; font-size:30px; color:var(--gold); }
-      .feature h4 { margin:.2rem 0 .4rem 0; }
-      .page-title {
-        font-family:'Cormorant Garamond',serif; font-size:40px; font-weight:700;
-        background: linear-gradient(120deg,#fff, var(--gold));
-        -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:0;
-      }
-      hr { border-color: var(--border); }
+        --border:rgba(245,197,66,0.14); --green:#6fcf97; --red:#ef6b6b; --amber:#f2c94c;}
+      [data-baseweb="input"], [data-baseweb="select"] > div, .stDateInput input, .stTimeInput input {border-radius: 10px !important;}
     </style>
     """,
     unsafe_allow_html=True,
@@ -194,8 +72,10 @@ def render_birth_form(key_prefix: str = "main") -> None:
     On submit it computes the chart and stores it in session state. Rendered in
     the main content area so users enter their details on the page itself.
     """
-    st.markdown("### Birth Data")
-    name = st.text_input("Name", value=st.session_state.get("f_name", ""),
+    st.markdown("### Create a birth chart")
+    st.caption("The values below are **examples** (1 Jan 1990, 12:00). "
+               "Replace them with the real birth details before calculating.")
+    name = st.text_input("Name (optional)", value=st.session_state.get("f_name", ""),
                          key=f"{key_prefix}_name")
 
     col_a, col_b = st.columns(2)
@@ -210,7 +90,7 @@ def render_birth_form(key_prefix: str = "main") -> None:
             "Time of birth", value=st.session_state.get("f_time", time(12, 0)),
             step=60, key=f"{key_prefix}_time",
         )
-    st.caption("Birth time accuracy is mission-critical for the Ascendant.")
+    st.caption("Birth time matters: the Ascendant changes about every two hours, so a time that is off by 30+ minutes can change the reading. If unsure, use the best available time and treat Ascendant-based results as approximate.")
 
     from astro.location_ui import render_location_picker
     lat, lon, place_label, tz_name, tz_manual = render_location_picker(
@@ -226,6 +106,9 @@ def render_birth_form(key_prefix: str = "main") -> None:
     else:
         tz_off = tz_manual if tz_manual is not None else geo.IST_OFFSET_HOURS
 
+    st.caption(f"Time zone used for this birth: **{geo.format_tz_label(tz_off)}** "
+               f"at {place_label or 'the selected place'}. Check it matches where you were born, not where you live now.")
+    st.caption("For reflection and learning. Charts you save are stored in this app's local database on the machine/server running it.")
     if st.button("Calculate Chart", type="primary", use_container_width=True,
                  key=f"{key_prefix}_calc"):
         birth = BirthData(
@@ -272,24 +155,22 @@ chart = get_chart()
 if chart is None:
     st.markdown(
         """
-        <div style="padding:40px 0 8px 0">
-          <div style="font-size:14px;letter-spacing:4px;color:#9aa3b8;text-transform:uppercase;">
-            Jyotish &middot; The Lore of Light
-          </div>
-          <div class="hero-title">Horoscope &amp; Reading</div>
+        <div style="padding:24px 0 4px 0">
+          <div class="eyebrow">Jyotish &middot; Vedic astrology, calculated offline</div>
+          <h1 class="hero-title" style="margin-top:8px">Your birth chart, explained in plain words</h1>
           <div class="hero-sub">
-            A modern lens on an ancient science. Build a sidereal birth chart and walk
-            the classical 12-step interpretation &mdash; positions, strengths, aspects,
-            timing and remedies &mdash; in three guided phases.
-          </div>
-          <div style="margin-top:18px;color:#f5c542;font-size:15px;">
-            &#9776; Enter your birth details below, then press
-            <b>Calculate Chart</b> to begin.
+            Enter your birth details to get a sidereal (Lahiri) chart, a readable report,
+            and the technical evidence behind it. Or just check today&rsquo;s Panchang &mdash;
+            no birth details needed.
           </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
+    cta1, cta2, _cta_gap = st.columns([1.2, 1.2, 2])
+    with cta2:
+        st.page_link("pages/daily_panchang.py", label="Open today\u2019s Panchang",
+                     icon="\U0001f4c5", use_container_width=True)
     st.write("")
     form_col, _ = st.columns([2, 1])
     with form_col:

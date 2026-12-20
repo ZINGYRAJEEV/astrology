@@ -23,13 +23,10 @@ st.set_page_config(page_title="Planetary Combinations", page_icon="\U0001fa90", 
 st.markdown(
     """
     <style>
-      .stApp { background: linear-gradient(180deg,#070912,#0c1020); color:#e8ebf2; }
-      h1,h2,h3 { color:#f5c542 !important; font-family:'Georgia',serif; }
-      .pcard { background:rgba(28,33,54,0.55); border:1px solid rgba(245,197,66,0.14);
-               border-radius:16px; padding:14px 18px; margin-bottom:10px; }
-      .merit { color:#6fcf97; } .demerit { color:#eb5757; }
-      .tag { display:inline-block; background:rgba(245,197,66,0.16); color:#ffe9a8;
-             border-radius:999px; padding:2px 10px; font-size:12px; margin-bottom:6px; }
+      .merit {color:#6fcf97;}
+      .demerit {color:#eb5757;}
+      .tag {display:inline-block; background:rgba(245,197,66,0.16); color:#ffe9a8;
+             border-radius:999px; padding:2px 10px; font-size:12px; margin-bottom:6px;}
     </style>
     """,
     unsafe_allow_html=True,

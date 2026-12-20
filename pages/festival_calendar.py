@@ -15,7 +15,7 @@ st.set_page_config(page_title="Festivals & Vrats", page_icon="\U0001fa94", layou
 st.markdown(
     """
     <style>
-      .tag-festival {background:#f5c542;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
+      .tag-festival {background:#a78bfa;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
       .tag-vrat {background:#8fbcff;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
       .tag-sankranti {background:#ffa86b;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
     </style>
@@ -99,7 +99,7 @@ else:
         st.markdown(
             f"<div class='pcard'>"
             f"<span class='{_TAG[e['type']]}'>{_TAG_LABEL[e['type']]}</span> "
-            f"<b style='color:#ffe9a8;font-size:16px'>&nbsp;{e['name']}</b>"
+            f"<b style='color:#e4defe;font-size:16px'>&nbsp;{e['name']}</b>"
             f"<div style='margin-top:4px'>{e['note']}</div>"
             f"<div style='margin-top:4px;color:#9aa3b8;font-size:13px'>"
             f"{e['tithi']} · {e['nakshatra']} · {e['hindu_month']} maas</div>"

@@ -17,8 +17,8 @@ st.markdown(
     <style>
       700&family=DM+Sans:wght@400;500;600&display=swap');
 
-      :root {--ink:#e8ebf2; --muted:#9aa3b8; --gold:#f5c542; --gold-soft:#ffe9a8;
-        --panel:rgba(28,33,54,0.55); --border:rgba(245,197,66,0.16);
+      :root {--ink:#e8ebf2; --muted:#9aa3b8; --gold:#a78bfa; --gold-soft:#e4defe;
+        --panel:rgba(28,33,54,0.55); --border:rgba(167,139,250,0.16);
         --ok:#6fcf97; --warn:#f2c94c; --bad:#ef6b6b;}
       .hero {font-family:'Cormorant Garamond',serif; font-size:48px; font-weight:700;
         line-height:1.05; margin:0;
@@ -112,19 +112,19 @@ if "num_chart" not in st.session_state:
     st.markdown("#### What you’ll get")
     a, b, c = st.columns(3)
     a.markdown(
-        "<div class='section-card'><b style='color:#ffe9a8'>Core portrait</b>"
+        "<div class='section-card'><b style='color:#e4defe'>Core portrait</b>"
         "<div class='muted' style='margin-top:6px'>Life Path, Destiny, Heart’s Desire, "
         "Personality, and Attainment — each with a plain-language meaning.</div></div>",
         unsafe_allow_html=True,
     )
     b.markdown(
-        "<div class='section-card'><b style='color:#ffe9a8'>Inner alignment</b>"
+        "<div class='section-card'><b style='color:#e4defe'>Inner alignment</b>"
         "<div class='muted' style='margin-top:6px'>Whether your private drive and public "
         "mask agree — or where the tension lives.</div></div>",
         unsafe_allow_html=True,
     )
     c.markdown(
-        "<div class='section-card'><b style='color:#ffe9a8'>Two systems</b>"
+        "<div class='section-card'><b style='color:#e4defe'>Two systems</b>"
         "<div class='muted' style='margin-top:6px'>Pythagorean for personality depth, "
         "Chaldean for vibrational / luck lens — or compare both.</div></div>",
         unsafe_allow_html=True,
@@ -235,7 +235,7 @@ def _render_current(chart: dict) -> None:
     st.markdown("### Current name shift")
     st.markdown(
         f"<div class='section-card'>{cur['note']}<br><br>"
-        f"<b style='color:#ffe9a8'>{cur['name']}</b> → "
+        f"<b style='color:#e4defe'>{cur['name']}</b> → "
         f"Destiny <b>{cur['destiny']['display']}</b> · "
         f"Heart <b>{cur['heart']['display']}</b> · "
         f"Personality <b>{cur['personality']['display']}</b></div>",

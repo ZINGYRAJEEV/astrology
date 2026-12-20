@@ -16,7 +16,7 @@ st.set_page_config(page_title="Horoscope Matching", page_icon="\U0001f491", layo
 st.markdown(
     """
     <style>
-      .pred-title {font-size:20px; color:#ffe9a8; font-weight:700;}
+      .pred-title {font-size:20px; color:#e4defe; font-weight:700;}
       .chip-ok {background:#6fcf97;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
       .chip-mix {background:#f2c94c;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
       .chip-bad {background:#ef6b6b;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
@@ -177,7 +177,7 @@ with sw2:
     b_fig = spiderweb_figure(
         scores=b_scores, theme="horoscope",
         title=f"{m['bride_name']} — strength map",
-        line_color="#f5c542", fill_color="rgba(245,197,66,0.28)",
+        line_color="#a78bfa", fill_color="rgba(167,139,250,0.28)",
     )
     if b_fig is not None:
         st.plotly_chart(b_fig, use_container_width=True, config={"displayModeBar": False})
@@ -185,7 +185,7 @@ with sw2:
         st.markdown(
             spiderweb_svg(
                 scores=b_scores, theme="horoscope",
-                title=f"{m['bride_name']} — strength map", line_color="#f5c542",
+                title=f"{m['bride_name']} — strength map", line_color="#a78bfa",
             ),
             unsafe_allow_html=True,
         )

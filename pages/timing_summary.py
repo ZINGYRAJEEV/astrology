@@ -120,7 +120,7 @@ if _ok:
 cur = summary["current"]
 st.markdown(
     f"<div class='pcard'>"
-    f"<b style='color:#ffe9a8;font-size:18px'>"
+    f"<b style='color:#e4defe;font-size:18px'>"
     f"{cur.get('maha') or '—'} / {cur.get('antar') or '—'}</b>"
     f"<div style='margin-top:6px;color:#9aa3b8'>"
     f"Mahadasha theme: {cur.get('maha_theme') or '—'} · "

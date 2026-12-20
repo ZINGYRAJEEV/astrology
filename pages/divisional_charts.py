@@ -93,7 +93,7 @@ native = chart.birth.name or "Native"
 st.markdown(f"## {vc['name']} — {native}")
 st.caption(vc["signifies"])
 st.markdown(
-    f"<div class='pcard'><b style='color:#ffe9a8'>Divisional Ascendant:</b> "
+    f"<div class='pcard'><b style='color:#e4defe'>Divisional Ascendant:</b> "
     f"{vc['lagna_sign']} (lord {vc['lagna_lord']})"
     + (f" · <b style='color:#6fcf97'>Vargottama:</b> {', '.join(vc['vargottama'])}"
        if vc["vargottama"] else "")

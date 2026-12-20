@@ -25,7 +25,7 @@ st.markdown(
     <style>
       .merit {color:#6fcf97;}
       .demerit {color:#eb5757;}
-      .tag {display:inline-block; background:rgba(245,197,66,0.16); color:#ffe9a8;
+      .tag {display:inline-block; background:rgba(167,139,250,0.16); color:#e4defe;
              border-radius:999px; padding:2px 10px; font-size:12px; margin-bottom:6px;}
     </style>
     """,
@@ -45,7 +45,7 @@ def _placement_card(planet: str, house: int, info: dict):
         f"<div class='pcard'>"
         f"<span class='tag'>{planet} in House {house} · {ref.HOUSE_NAME.get(house,'')}</span>"
         f"<div class='subtle' style='color:#9aa4bf;font-size:12px;margin-bottom:6px'>{hs}</div>"
-        f"<b style='color:#ffe9a8'>Effect:</b> {info['effect']}<br>"
+        f"<b style='color:#e4defe'>Effect:</b> {info['effect']}<br>"
         f"<b class='merit'>Merits:</b> {info['merits']}<br>"
         f"<b class='demerit'>Watch-outs:</b> {info['demerits']}"
         f"</div>",
@@ -57,9 +57,9 @@ def _conj_card(name: str, planets, significance: str, merits: str, demerits: str
                where: str = ""):
     body = (
         f"<span class='tag'>{name}{(' · ' + where) if where else ''}</span>"
-        f"<div style='margin-bottom:6px'><b style='color:#ffe9a8'>"
+        f"<div style='margin-bottom:6px'><b style='color:#e4defe'>"
         f"{' + '.join(planets)}</b></div>"
-        f"<b style='color:#ffe9a8'>Significance:</b> {significance}<br>"
+        f"<b style='color:#e4defe'>Significance:</b> {significance}<br>"
     )
     if merits:
         body += f"<b class='merit'>Merits:</b> {merits}<br>"
@@ -74,8 +74,8 @@ def _lord_card(d: dict, extra: str = ""):
     st.markdown(
         f"<div class='pcard'>"
         f"<span class='tag'>{d['effect']}{(' · ' + extra) if extra else ''}</span>"
-        f"<div><b style='color:#ffe9a8'>{d['from_matters'].capitalize()}</b> &rarr; "
-        f"<b style='color:#ffe9a8'>{d['to_matters']}</b> &nbsp;·&nbsp; "
+        f"<div><b style='color:#e4defe'>{d['from_matters'].capitalize()}</b> &rarr; "
+        f"<b style='color:#e4defe'>{d['to_matters']}</b> &nbsp;·&nbsp; "
         f"<b style='color:{qcolour}'>{d['quality']}</b></div>"
         f"<div style='margin-top:6px'>{d['meaning']}</div>"
         f"</div>",

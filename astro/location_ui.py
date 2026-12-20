@@ -46,7 +46,7 @@ def _geolocation_button(key_prefix: str) -> None:
         f"""
         <div style="font-family:system-ui,sans-serif;margin:0;padding:0;">
           <button id="geoBtn" style="
-            background:rgba(245,197,66,0.18);color:#ffe9a8;border:1px solid rgba(245,197,66,0.45);
+            background:rgba(167,139,250,0.18);color:#e4defe;border:1px solid rgba(167,139,250,0.45);
             border-radius:10px;padding:8px 14px;cursor:pointer;font-size:13px;font-weight:600;">
             Detect my location
           </button>

@@ -81,8 +81,8 @@ if st.button("Cast the chart & answer", type="primary", use_container_width=True
 
     st.markdown(
         f"<div class='pcard'>"
-        f"<b style='color:#ffe9a8'>Query Ascendant:</b> {res['lagna']} &nbsp;·&nbsp; "
-        f"<b style='color:#ffe9a8'>Moon:</b> {res['moon_sign']} ({res['moon_nakshatra']})"
+        f"<b style='color:#e4defe'>Query Ascendant:</b> {res['lagna']} &nbsp;·&nbsp; "
+        f"<b style='color:#e4defe'>Moon:</b> {res['moon_sign']} ({res['moon_nakshatra']})"
         f"</div>",
         unsafe_allow_html=True,
     )

@@ -119,7 +119,7 @@ st.progress(min(1.0, res["score"] / 100.0))
 st.markdown("### Mercury · Rahu · Saturn (AI significators)")
 for s in res.get("significators", []):
     st.markdown(
-        f"<div class='pcard'><b style='color:#ffe9a8'>{s['planet']}</b> — {s['role']}<br>"
+        f"<div class='pcard'><b style='color:#e4defe'>{s['planet']}</b> — {s['role']}<br>"
         f"{s['line']}</div>",
         unsafe_allow_html=True,
     )

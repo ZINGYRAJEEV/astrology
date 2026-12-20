@@ -121,7 +121,7 @@ for r in result["top"]:
     st.markdown(
         f"<div class='pcard'>"
         f"<span class='{_CHIP[r.verdict]}'>{r.verdict} · {r.score:.0f}%</span> "
-        f"<b style='color:#ffe9a8;font-size:17px'>&nbsp;{r.d.strftime('%A, %d %b %Y')}</b>"
+        f"<b style='color:#e4defe;font-size:17px'>&nbsp;{r.d.strftime('%A, %d %b %Y')}</b>"
         f"<div style='margin-top:6px'>Best window: <b>{when}</b></div>"
         f"<div style='margin-top:4px;color:#9aa3b8'>{r.nakshatra} nakshatra · "
         f"{r.tithi} · Yoga {r.yoga} · Karana {r.karana}</div>"

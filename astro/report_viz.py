@@ -136,8 +136,8 @@ def spiderweb_figure(
     scores_c = vals + [vals[0]]
 
     dark = theme == "horoscope"
-    line = line_color or ("#f5c542" if dark else "#f83b66")
-    fill = fill_color or ("rgba(245,197,66,0.28)" if dark else "rgba(248,59,102,0.22)")
+    line = line_color or ("#a78bfa" if dark else "#f83b66")
+    fill = fill_color or ("rgba(167,139,250,0.28)" if dark else "rgba(248,59,102,0.22)")
     grid = "rgba(255,255,255,0.12)" if dark else "rgba(36,30,27,0.12)"
     font = "#e8ebf2" if dark else "#241e1b"
     paper = "rgba(0,0,0,0)"
@@ -213,7 +213,7 @@ def spiderweb_overlay_figure(
     ))
     fig.add_trace(go.Scatterpolar(
         r=b_vals, theta=labels_c, fill="toself",
-        fillcolor="rgba(245,197,66,0.22)", line=dict(color="#f5c542", width=2.5),
+        fillcolor="rgba(167,139,250,0.22)", line=dict(color="#a78bfa", width=2.5),
         name=bride_name, hovertemplate="<b>%{theta}</b><br>" + bride_name + ": %{r}<extra></extra>",
     ))
     fig.update_layout(
@@ -229,7 +229,7 @@ def spiderweb_overlay_figure(
         margin=dict(l=40, r=40, t=56, b=36), height=440,
         font=dict(color=font),
         title=dict(text="Bride & Groom life-area comparison",
-                   font=dict(size=16, color="#f5c542"), x=0.5, xanchor="center"),
+                   font=dict(size=16, color="#a78bfa"), x=0.5, xanchor="center"),
     )
     return fig
 
@@ -246,8 +246,8 @@ def spiderweb_svg(
     """Pure-SVG spiderweb that works without plotly (Streamlit Cloud safe)."""
     areas = scores if scores is not None else life_area_scores(pred or {})
     dark = theme == "horoscope"
-    line = line_color or ("#f5c542" if dark else "#e11d48")
-    fill = "rgba(245,197,66,0.30)" if dark else "rgba(225,29,72,0.22)"
+    line = line_color or ("#a78bfa" if dark else "#e11d48")
+    fill = "rgba(167,139,250,0.30)" if dark else "rgba(225,29,72,0.22)"
     if line_color == "#56a0ff":
         fill = "rgba(86,160,255,0.28)"
     grid = "rgba(255,255,255,0.18)" if dark else "rgba(36,30,27,0.18)"

@@ -132,7 +132,7 @@ if not db:
 st.markdown(
     f"<div class='pcard'>"
     f"<span class='{_CHIP[db['verdict']]}'>{db['verdict']} · {db['score']:.0f}%</span> "
-    f"<b style='color:#ffe9a8;font-size:20px'>&nbsp;{db['name']}</b>"
+    f"<b style='color:#e4defe;font-size:20px'>&nbsp;{db['name']}</b>"
     f"<div style='margin-top:8px;font-size:16px'>{db['headline']}</div>"
     f"<div style='margin-top:6px;color:#9aa3b8'>{db['date'].strftime('%A, %d %b %Y')} · "
     f"{db['weekday']} · {db['place']}</div>"

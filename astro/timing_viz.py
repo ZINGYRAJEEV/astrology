@@ -106,7 +106,7 @@ def timeline_figure(summary: Dict):
             marker=dict(
                 color=_TONE_COLOUR[tone],
                 line=dict(
-                    color="#ffe9a8" if ch.get("is_current") else "rgba(0,0,0,0)",
+                    color="#e4defe" if ch.get("is_current") else "rgba(0,0,0,0)",
                     width=2 if ch.get("is_current") else 0,
                 ),
             ),
@@ -123,7 +123,7 @@ def timeline_figure(summary: Dict):
         ))
 
     fig.update_layout(
-        title=dict(text="Antardasha timeline", font=dict(color="#f5c542", size=16)),
+        title=dict(text="Antardasha timeline", font=dict(color="#a78bfa", size=16)),
         barmode="overlay",
         height=max(220, 48 * len(chapters) + 80),
         margin=dict(l=20, r=20, t=50, b=40),
@@ -204,7 +204,7 @@ def impact_figure(summary: Dict):
         ))
 
     fig.update_layout(
-        title=dict(text="Impact by life area (high = favourable)", font=dict(color="#f5c542", size=16)),
+        title=dict(text="Impact by life area (high = favourable)", font=dict(color="#a78bfa", size=16)),
         height=360,
         margin=dict(l=40, r=20, t=50, b=40),
         paper_bgcolor="rgba(11,14,26,0)",

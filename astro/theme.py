@@ -17,26 +17,26 @@ import streamlit as st
 THEME_CSS = """
 <style>
 :root {
-  --gold:#f5c542; --gold-soft:#ffe9a8; --ink:#eef0f6; --muted:#b4bcd0;
-  --bg:#0c1020; --surface:#161c33; --surface-2:#1d2440;
-  --border:#313a5e; --green:#7fdca8; --red:#ff8a8a; --amber:#f2c94c;
-  --radius:12px;
-  --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
-  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --gold:#a78bfa; --gold-soft:#e4defe; --ink:#f1f5f9; --muted:#a3b0c6;
+  --bg:#0b0f19; --surface:#121826; --surface-2:#1a2236;
+  --border:#263149; --green:#4ade80; --red:#fb7185; --amber:#fbbf24;
+  --radius:14px;
+  --serif: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 .stApp, [data-testid="stAppViewContainer"] {
-  background: var(--bg); color: var(--ink); font-family: var(--sans);
+  background: radial-gradient(900px 420px at 85% -10%, rgba(167,139,250,.14), transparent 70%), var(--bg); color: var(--ink); font-family: var(--sans);
 }
 [data-testid="stHeader"] { background: transparent; }
-[data-testid="stSidebar"] { background: #0a0e1c; border-right: 1px solid var(--border); }
+[data-testid="stSidebar"] { background: #0e1322; border-right: 1px solid var(--border); }
 [data-testid="stSidebar"] * { color: var(--ink); }
 
 .stApp p, .stApp li, .stApp label, .stMarkdown,
 [data-testid="stMarkdownContainer"] { color: var(--ink); line-height: 1.6; }
 [data-testid="stCaptionContainer"], .stCaption { color: var(--muted) !important; }
-h1, h2, h3, h4 { font-family: var(--serif) !important; color: var(--gold) !important;
-                 font-weight: 700; letter-spacing: .2px; }
+h1, h2, h3, h4 { font-family: var(--sans) !important; color: #fff !important;
+                 font-weight: 700; letter-spacing: -.01em; }
 
 /* Visible keyboard focus everywhere. */
 :focus-visible { outline: 3px solid var(--gold) !important; outline-offset: 2px !important; }
@@ -62,8 +62,8 @@ button[data-baseweb="tab"][aria-selected="true"] {
   color: var(--ink); font-weight: 600; min-height: 44px;
 }
 .stButton > button:hover, .stDownloadButton > button:hover { border-color: var(--gold); color: var(--gold-soft); }
-.stButton > button[kind="primary"] { background: var(--gold); color: #1a1407; border: 1px solid var(--gold); }
-.stButton > button[kind="primary"]:hover { background: var(--gold-soft); color: #1a1407; }
+.stButton > button[kind="primary"] { background: var(--gold); color: #0b0f19; border: 1px solid var(--gold); }
+.stButton > button[kind="primary"]:hover { background: var(--gold-soft); color: #0b0f19; }
 
 [data-baseweb="input"], [data-baseweb="select"] > div,
 .stDateInput input, .stTimeInput input { border-radius: 10px !important; }
@@ -73,7 +73,7 @@ button[data-baseweb="tab"][aria-selected="true"] {
 
 /* Components shared by the pages. */
 .card, .pcard, .feature {
-  background: var(--surface); border: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 16px 20px; margin-bottom: 12px; color: var(--ink);
 }
 .pill { display:inline-block; padding:3px 12px; border-radius:999px; font-size:13px; margin:2px;
@@ -87,18 +87,18 @@ button[data-baseweb="tab"][aria-selected="true"] {
 .feature .num { font-family: var(--serif); font-size: 30px; color: var(--gold); }
 .feature h4 { margin: .2rem 0 .4rem 0; }
 .hero-title, .page-title, .phero {
-  font-family: var(--serif); font-weight: 700; color: var(--gold-soft); line-height: 1.1; margin: 0;
+  font-family: var(--serif); font-weight: 700; color: #fff; line-height: 1.1; margin: 0;
 }
-.hero-title { font-size: clamp(34px, 6vw, 56px); }
+.hero-title { font-size: clamp(34px, 6vw, 58px); letter-spacing: -.03em; color: #fff; }
 .page-title { font-size: clamp(26px, 4vw, 38px); }
 .phero { font-size: clamp(30px, 5vw, 46px); }
 .hero-sub { color: var(--muted); font-size: 18px; margin-top: 10px; max-width: 680px; }
-.eyebrow { font-size: 13px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; }
+.eyebrow { font-size: 12px; letter-spacing: 2px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
 .notice { border-left: 4px solid var(--amber); background: var(--surface); padding: 10px 14px;
           border-radius: 8px; color: var(--ink); font-size: 14px; }
 .plimb { font-size: 22px; font-weight: 700; color: var(--gold-soft); font-family: var(--serif); }
-.inausp { border-color: #ff8a8a !important; }
-.ausp { border-color: #7fdca8 !important; }
+.inausp { border-color: #fb7185 !important; }
+.ausp { border-color: #4ade80 !important; }
 hr { border-color: var(--border); }
 
 /* Phones and small tablets: stack columns in reading order, tighten padding. */

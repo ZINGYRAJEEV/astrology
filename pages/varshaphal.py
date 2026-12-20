@@ -90,12 +90,12 @@ native = chart.birth.name or "Native"
 st.markdown(f"## {native} — Varshaphal {vp['year']} (age {vp['age']})")
 st.markdown(
     f"<div class='pcard'>"
-    f"<b style='color:#ffe9a8'>Solar return:</b> {vp['solar_return']} · {vp['place']}<br>"
-    f"<b style='color:#ffe9a8'>Annual Ascendant:</b> {vp['annual_lagna']} "
+    f"<b style='color:#e4defe'>Solar return:</b> {vp['solar_return']} · {vp['place']}<br>"
+    f"<b style='color:#e4defe'>Annual Ascendant:</b> {vp['annual_lagna']} "
     f"(lord {vp['annual_lagna_lord']})<br>"
-    f"<b style='color:#ffe9a8'>Muntha:</b> {vp['muntha_sign']} in house {vp['muntha_house']} "
+    f"<b style='color:#e4defe'>Muntha:</b> {vp['muntha_sign']} in house {vp['muntha_house']} "
     f"(lord {vp['muntha_lord']})<br>"
-    f"<b style='color:#ffe9a8'>Year lord (Varshesh):</b> {vp['year_lord']} "
+    f"<b style='color:#e4defe'>Year lord (Varshesh):</b> {vp['year_lord']} "
     f"— {vp['year_lord_role']} ({vp['year_lord_bala']} virupas)"
     f"</div>",
     unsafe_allow_html=True,
@@ -136,7 +136,7 @@ st.dataframe(rows, hide_index=True, use_container_width=True)
 st.markdown("### Month-by-month outlook (Sun transit)")
 for m in vp["monthly"]:
     st.markdown(
-        f"<div class='pcard'><b style='color:#ffe9a8'>From {m['from_date']}</b> · "
+        f"<div class='pcard'><b style='color:#e4defe'>From {m['from_date']}</b> · "
         f"Sun in {m['sun_sign']} (house {m['house']})<br>{m['theme'].capitalize()}</div>",
         unsafe_allow_html=True,
     )

@@ -6,6 +6,7 @@ from datetime import date, datetime, time
 
 import streamlit as st
 
+from astro.active_chart import get_active_birth
 from astro import geo
 from astro.chart_engine import BirthData
 from astro.matching import match_from_birth, matching_markdown
@@ -60,9 +61,14 @@ def _birth_panel(title: str, prefix: str):
 
 
 g_col, b_col = st.columns(2)
+_active = get_active_birth()
 with g_col:
+    if _active is not None:
+        st.checkbox(f"Groom is my active chart ({_active.name or 'Native'})", key="groom_use_active")
     g = _birth_panel("Groom (Var)", "groom")
 with b_col:
+    if _active is not None:
+        st.checkbox(f"Bride is my active chart ({_active.name or 'Native'})", key="bride_use_active")
     b = _birth_panel("Bride (Kanya)", "bride")
 
 if st.button("Match Horoscopes", type="primary", use_container_width=True):
@@ -86,6 +92,10 @@ if st.button("Match Horoscopes", type="primary", use_container_width=True):
         hour=b_time.hour, minute=b_time.minute,
         latitude=b_lat, longitude=b_lon, tz_offset=b_tz, place=b_place,
     )
+    if _active is not None and st.session_state.get("groom_use_active"):
+        groom = _active
+    if _active is not None and st.session_state.get("bride_use_active"):
+        bride = _active
     st.session_state["match"] = match_from_birth(groom, bride)
 
 if "match" not in st.session_state:

@@ -6,6 +6,7 @@ from datetime import date, datetime, time
 
 import streamlit as st
 
+from astro.active_chart import get_active_birth
 from astro import geo
 from astro.chart_engine import BirthData, compute_chart
 from astro.prediction import generate_prediction
@@ -32,6 +33,14 @@ st.caption("Hrishikesh Panchang tradition \u00b7 birth chart + Panchang at birth
 form_col, _ = st.columns([2, 1])
 with form_col:
   with st.container(border=True):
+    active_birth = get_active_birth()
+    use_active = False
+    if active_birth is not None:
+        use_active = st.button(
+            f"Use my active chart ({active_birth.name or 'Native'}) \u2014 focus: {list(INTENT_HOUSES.keys())[-1]}",
+            type="primary", use_container_width=True, key="pred_use_active",
+        )
+        st.caption("Or enter different birth details below.")
     st.markdown("### Birth Data")
     from astro.location_ui import render_location_picker
     lat, lon, place_label, tz_name, tz_manual = render_location_picker(
@@ -57,18 +66,22 @@ with form_col:
 
         submitted = st.form_submit_button("Generate Prediction", type="primary", use_container_width=True)
 
-if submitted:
-    if tz_name:
-        tz_off = geo.tz_offset_hours(
-            tz_name, datetime.combine(b_date, b_time))
+if submitted or use_active:
+    if use_active:
+        birth = active_birth
+        intent = list(INTENT_HOUSES.keys())[-1]
     else:
-        tz_off = tz_manual if tz_manual is not None else 5.5
-    birth = BirthData(
-        name=name, year=b_date.year, month=b_date.month, day=b_date.day,
-        hour=b_time.hour, minute=b_time.minute,
-        latitude=lat, longitude=lon,
-        tz_offset=tz_off, place=place_label,
-    )
+        if tz_name:
+            tz_off = geo.tz_offset_hours(
+                tz_name, datetime.combine(b_date, b_time))
+        else:
+            tz_off = tz_manual if tz_manual is not None else 5.5
+        birth = BirthData(
+            name=name, year=b_date.year, month=b_date.month, day=b_date.day,
+            hour=b_time.hour, minute=b_time.minute,
+            latitude=lat, longitude=lon,
+            tz_offset=tz_off, place=place_label,
+        )
     chart = compute_chart(birth)
     pred = generate_prediction(chart, intent)
     st.session_state["prediction"] = pred

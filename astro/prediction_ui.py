@@ -395,12 +395,13 @@ def render_prediction_results(
     show_technical_panchang: bool = False,
     download_label: str = "Download prediction report (Markdown)",
     footer_caption: Optional[str] = None,
+    show_journey: bool = True,
 ) -> None:
     """Render a guided, top-to-bottom prediction report for a layman reader."""
     rk = pred.get("rishikesh", {})
 
     # ---- One-page visual summary (Life Journey) ----
-    if show_header:
+    if show_header and show_journey:
         from .journey import render_journey
         render_journey(pred, key=f"journey_{theme}")
 

@@ -33,6 +33,7 @@ from astro import wisdom
 from astro.report import build_markdown, build_pdf
 from astro.prediction import generate_prediction
 from astro.prediction_ui import render_prediction_results
+from astro.journey import render_journey
 from astro import persistence
 
 st.set_page_config(page_title="Horoscope & Reading", page_icon="\u2728", layout="wide")
@@ -230,8 +231,7 @@ intent = st.selectbox(
     index=len(INTENT_HOUSES) - 1,
     help="Shapes which life areas the reading emphasises.",
 )
-
-st.caption("Start with **1 Your Report**. Other tabs are for detail: Chart, Evaluation, Remedies, Timing.")
+st.caption("Start with the **Summary** tab for the one-page picture, then **1 Your Report** for the full reading. Other tabs are for detail: Chart, Evaluation, Remedies, Timing.")
 
 
 def _tab_banner(step: str, title: str, purpose: str) -> None:
@@ -239,7 +239,8 @@ def _tab_banner(step: str, title: str, purpose: str) -> None:
     st.markdown(f"**{title}** \u2014 {purpose}", unsafe_allow_html=True)
 
 
-tab_pred, tab0, tab1, tab2, tab3, tab4, tab5 = st.tabs([
+tab_summary, tab_pred, tab0, tab1, tab2, tab3, tab4, tab5 = st.tabs([
+    "\U0001f4cb Summary",
     "1 \U0001f52e Your Report",
     "2 \U0001f4d6 Focus reading",
     "3 Chart",
@@ -275,6 +276,7 @@ with tab_pred:
     render_prediction_results(
         pred,
         theme="horoscope",
+        show_journey=False,
         download_label="Download full prediction (Markdown)",
         footer_caption=(
             "Next: Tab 2 Focus reading for a short topic view · "
@@ -282,6 +284,14 @@ with tab_pred:
             "sidebar Timing Summary for a full-screen graph."
         ),
     )
+
+with tab_summary:
+    _tab_banner(
+        "Summary", "Summary",
+        "your whole chart on one page — areas, planets, timing and next steps. "
+        "Use the arrow to minimise or expand it.",
+    )
+    render_journey(pred, key="journey_horoscope")
 
 # ===========================================================================
 # 2. FOCUS READING - short plain-language, intent-focused view

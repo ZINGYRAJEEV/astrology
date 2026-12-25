@@ -501,15 +501,27 @@ def standalone_html(j: Dict) -> str:
 # Streamlit
 # --------------------------------------------------------------------------
 def render_journey(pred: Dict, panels: Optional[Iterable[int]] = None, *, header: bool = True,
-                   download: bool = True, key: str = "journey", title: Optional[str] = None) -> None:
+                   download: bool = True, key: str = "journey", title: Optional[str] = None,
+                   collapsible: bool = True, expanded: bool = True) -> None:
+    """Draw the summary. With ``collapsible`` it sits in an expander the reader can
+    minimise or maximise (Streamlit does not allow nested expanders, so callers that
+    already provide one pass ``collapsible=False``)."""
     import streamlit as st
     j = build_journey(pred)
-    st.html(css("dark") + journey_html(j, tuple(panels or ALL_PANELS), cols=2, header=header))
-    if download:
-        st.download_button(
-            "Download this one-page summary (HTML — open, print or save as PDF)",
-            data=standalone_html(j), file_name=f"{j['name'].replace(' ', '_')}_life_journey.html",
-            mime="text/html", key=f"{key}_dl")
+
+    def _draw() -> None:
+        st.html(css("dark") + journey_html(j, tuple(panels or ALL_PANELS), cols=2, header=header))
+        if download:
+            st.download_button(
+                "Download this one-page summary (HTML — open, print or save as PDF)",
+                data=standalone_html(j), file_name=f"{j['name'].replace(' ', '_')}_life_journey.html",
+                mime="text/html", key=f"{key}_dl")
+
+    if collapsible:
+        with st.expander(title or f"📋 {j['name']} — Your Life Journey (one-page summary)", expanded=expanded):
+            _draw()
+    else:
+        _draw()
 
 
 def render_page_summary(birth, panels: Iterable[int], title: str, key: str) -> None:
@@ -522,6 +534,6 @@ def render_page_summary(birth, panels: Iterable[int], title: str, key: str) -> N
         from .prediction import predict_from_birth
         pred = predict_from_birth(birth, "General reading")
         with st.expander(f"{title} — summary in plain words", expanded=True):
-            render_journey(pred, panels, header=False, download=False, key=key)
+            render_journey(pred, panels, header=False, download=False, key=key, collapsible=False)
     except Exception:  # pragma: no cover - defensive
         pass

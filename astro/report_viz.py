@@ -135,11 +135,11 @@ def spiderweb_figure(
     labels_c = labels + [labels[0]]
     scores_c = vals + [vals[0]]
 
-    dark = theme == "horoscope"
-    line = line_color or ("#a78bfa" if dark else "#f83b66")
-    fill = fill_color or ("rgba(167,139,250,0.28)" if dark else "rgba(248,59,102,0.22)")
-    grid = "rgba(255,255,255,0.12)" if dark else "rgba(36,30,27,0.12)"
-    font = "#e8ebf2" if dark else "#241e1b"
+    dark = True  # the app is dark-only; the light palette was unreadable on it
+    line = line_color or "#b9a6ff"
+    fill = fill_color or "rgba(167,139,250,0.35)"
+    grid = "rgba(255,255,255,0.28)" if dark else "rgba(36,30,27,0.12)"
+    font = "#f1f5f9" if dark else "#241e1b"
     paper = "rgba(0,0,0,0)"
 
     fig = go.Figure()
@@ -159,11 +159,11 @@ def spiderweb_figure(
             radialaxis=dict(
                 visible=True, range=[0, 100],
                 tickvals=[25, 50, 75, 100],
-                tickfont=dict(size=10, color=font),
+                tickfont=dict(size=12, color="#b4bcd0"),
                 gridcolor=grid, linecolor=grid,
             ),
             angularaxis=dict(
-                tickfont=dict(size=13, color=font, family="Inter, DM Sans, sans-serif"),
+                tickfont=dict(size=15, color=font, family="Inter, system-ui, sans-serif"),
                 gridcolor=grid, linecolor=grid,
             ),
         ),
@@ -175,7 +175,7 @@ def spiderweb_figure(
         font=dict(color=font, family="Inter, DM Sans, sans-serif"),
         title=dict(
             text=title,
-            font=dict(size=16, color=line, family="Cormorant Garamond, Playfair Display, serif"),
+            font=dict(size=17, color="#f1f5f9", family="Inter, system-ui, sans-serif"),
             x=0.5, xanchor="center",
         ),
     )
@@ -201,9 +201,9 @@ def spiderweb_overlay_figure(
     g_vals = [a["score"] for a in groom_scores] + [groom_scores[0]["score"]]
     b_vals = [a["score"] for a in bride_scores] + [bride_scores[0]["score"]]
     labels_c = labels + [labels[0]]
-    dark = theme == "horoscope"
-    grid = "rgba(255,255,255,0.12)" if dark else "rgba(36,30,27,0.12)"
-    font = "#e8ebf2" if dark else "#241e1b"
+    dark = True  # the app is dark-only; the light palette was unreadable on it
+    grid = "rgba(255,255,255,0.28)" if dark else "rgba(36,30,27,0.12)"
+    font = "#f1f5f9" if dark else "#241e1b"
     paper = "rgba(0,0,0,0)"
     fig = go.Figure()
     fig.add_trace(go.Scatterpolar(
@@ -220,7 +220,7 @@ def spiderweb_overlay_figure(
         polar=dict(
             bgcolor=paper,
             radialaxis=dict(visible=True, range=[0, 100], tickvals=[25, 50, 75, 100],
-                            tickfont=dict(size=10, color=font), gridcolor=grid, linecolor=grid),
+                            tickfont=dict(size=12, color="#b4bcd0"), gridcolor=grid, linecolor=grid),
             angularaxis=dict(tickfont=dict(size=13, color=font), gridcolor=grid, linecolor=grid),
         ),
         showlegend=True,
@@ -245,13 +245,13 @@ def spiderweb_svg(
 ) -> str:
     """Pure-SVG spiderweb that works without plotly (Streamlit Cloud safe)."""
     areas = scores if scores is not None else life_area_scores(pred or {})
-    dark = theme == "horoscope"
+    dark = True  # the app is dark-only; the light palette was unreadable on it
     line = line_color or ("#a78bfa" if dark else "#e11d48")
     fill = "rgba(167,139,250,0.30)" if dark else "rgba(225,29,72,0.22)"
     if line_color == "#56a0ff":
         fill = "rgba(86,160,255,0.28)"
-    grid = "rgba(255,255,255,0.18)" if dark else "rgba(36,30,27,0.18)"
-    font = "#e8ebf2" if dark else "#241e1b"
+    grid = "rgba(255,255,255,0.32)" if dark else "rgba(36,30,27,0.18)"
+    font = "#f1f5f9" if dark else "#241e1b"
     cx = cy = size / 2
     radius = size * 0.34
     n = max(len(areas), 3)

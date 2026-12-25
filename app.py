@@ -45,7 +45,7 @@ pg = st.navigation({
     "Settings": [
         _page("pages/telegram_alerts.py", "Telegram Alerts", "\U0001f4f1"),
     ],
-})
+}, expanded=True)
 apply_theme()
 render_sidebar_chip()
 pg.run()

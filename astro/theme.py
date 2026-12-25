@@ -71,6 +71,13 @@ button[data-baseweb="tab"][aria-selected="true"] {
 [data-testid="stDataFrame"] { border-radius: 10px; overflow: auto; }
 [data-testid="stPlotlyChart"], [data-testid="stImage"], .stSvg { max-width: 100%; overflow-x: auto; }
 
+/* Page links in the main area look like secondary buttons. */
+[data-testid="stMain"] [data-testid="stPageLink-NavLink"], .main [data-testid="stPageLink-NavLink"] {
+  border: 1px solid var(--border); background: var(--surface); border-radius: 10px;
+  min-height: 44px; justify-content: center; padding: 8px 16px;
+}
+[data-testid="stMain"] [data-testid="stPageLink-NavLink"]:hover { border-color: var(--gold); }
+
 /* Components shared by the pages. */
 .card, .pcard, .feature {
   background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--border);

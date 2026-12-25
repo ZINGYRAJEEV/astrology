@@ -127,15 +127,14 @@ def render_birth_form(key_prefix: str = "main") -> None:
 # Sidebar - saved charts only (birth data input now lives on the main page)
 # ---------------------------------------------------------------------------
 with st.sidebar:
-    st.markdown("## \u2728 Horoscope & Reading")
-    st.caption("Birth chart, 12-step interpretation, timing & remedies")
-
-    st.markdown("### Saved Charts")
+    _saved_items = persistence.list_charts()
+    if _saved_items or get_chart() is not None:
+        st.markdown("### Saved Charts")
     if get_chart() is not None:
         if st.button("\U0001f4be Save current chart", use_container_width=True):
             persistence.save_chart(get_chart().birth)
             st.success("Saved.")
-    for item in persistence.list_charts():
+    for item in _saved_items:
         c1, c2 = st.columns([4, 1])
         with c1:
             if st.button(f"{item['name']} - {item['summary']}", key=f"load_{item['id']}",
@@ -167,8 +166,9 @@ if chart is None:
         """,
         unsafe_allow_html=True,
     )
-    cta1, cta2, _cta_gap = st.columns([1.2, 1.2, 2])
-    with cta2:
+    st.write("")
+    cta1, _cta_gap = st.columns([1.3, 2.7])
+    with cta1:
         st.page_link("pages/daily_panchang.py", label="Open today\u2019s Panchang",
                      icon="\U0001f4c5", use_container_width=True)
     st.write("")

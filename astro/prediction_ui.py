@@ -352,198 +352,38 @@ def _render_dashboard(pred: dict, theme: str) -> None:
     metrics = dashboard_metrics(pred)
     name = pred.get("name") or "Native"
 
-    st.markdown(
-        """
-        <style>
-          .journey-shell { font-family: Inter, system-ui, sans-serif; }
-          .journey-header {
-            display:flex; align-items:flex-end; justify-content:space-between;
-            gap:20px; margin:4px 0 14px 0;
-          }
-          .journey-brand { display:flex; align-items:center; gap:10px; }
-          .journey-lotus { font-size:34px; color:#5ea6a0; }
-          .journey-title {
-            font-family:'Cormorant Garamond',Georgia,serif; font-size:34px;
-            line-height:1; color:#11213a !important; font-weight:800;
-          }
-          .journey-subtitle { color:#66758a; font-size:13px; margin-top:5px; }
-          .journey-score {
-            min-width:92px; text-align:center; padding:8px 10px;
-            border:1px solid #d9e2ec; border-radius:12px; background:white;
-          }
-          .journey-score strong { display:block; font-size:21px; color:#1f6e67; }
-          .journey-score span { font-size:10px; color:#66758a; }
-          .journey-grid {
-            display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
-            gap:10px; margin:8px 0 14px 0;
-          }
-          .journey-card {
-            min-height:154px; background:#fff; border:1px solid #dde5ed;
-            border-radius:14px; padding:14px 14px 12px;
-            box-shadow:0 8px 22px rgba(32,49,77,.07);
-            color:#1d2a3a;
-          }
-          .journey-card.wide { grid-column:span 2; }
-          .journey-card h3 {
-            margin:0 0 8px 0 !important; color:#17243a !important;
-            font-family:'Cormorant Garamond',Georgia,serif !important;
-            font-size:19px !important; line-height:1.05 !important;
-          }
-          .journey-card h3 span {
-            display:inline-flex; width:24px; height:24px; border-radius:50%;
-            align-items:center; justify-content:center; margin-right:7px;
-            background:#1f6e67; color:white !important; font:700 13px Inter;
-          }
-          .journey-card p, .journey-card li { color:#445268; font-size:12.5px; line-height:1.42; }
-          .journey-card ul { margin:7px 0 0 0; padding-left:17px; }
-          .journey-tag {
-            display:inline-block; padding:3px 8px; border-radius:999px;
-            font-size:10.5px; font-weight:700; margin:2px 3px 2px 0;
-            background:#edf7f4; color:#236a62;
-          }
-          .journey-tag.warn { background:#fff4d8; color:#9a6811; }
-          .journey-tag.bad { background:#fde7e7; color:#a74747; }
-          @media (max-width: 900px) {
-            .journey-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-          }
-          @media (max-width: 560px) {
-            .journey-grid { grid-template-columns:1fr; }
-            .journey-card.wide { grid-column:auto; }
-            .journey-header { align-items:flex-start; }
-          }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
+    if theme == "horoscope":
+        st.markdown("#### Life areas at a glance")
+        st.caption(f"Focus: {pred['focus_intent']}. The web shows your strongest and weakest "
+                   "areas; the sections below explain each one.")
+    else:
+        st.markdown(f"# \U0001f52e {name}")
+        st.caption("Scan the spiderweb for strongest / weakest areas, then read the story below.")
 
-    birth = pred.get("birth", {})
-    birth_line = (
-        f"{birth.get('date','')} · {birth.get('time','')} · {birth.get('place','')}"
-    )
-    st.markdown(
-        f"""
-        <div class="journey-shell">
-          <div class="journey-header">
-            <div class="journey-brand">
-              <div class="journey-lotus">❀</div>
-              <div>
-                <div class="journey-title">{name} — Your Life Journey</div>
-                <div class="journey-subtitle">A snapshot of your birth chart and overall life picture</div>
-              </div>
-            </div>
-            <div class="journey-score"><strong>{metrics['birth_quality']}%</strong>
-              <span>{metrics['birth_verdict']}<br>Birth quality</span></div>
-          </div>
-          <div class="journey-subtitle" style="margin:-8px 0 10px 43px">{birth_line}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Birth quality", f"{metrics['birth_quality']}%", metrics["birth_verdict"])
+    m2.metric("Area strength", f"{metrics['area_avg']}/100", "average across life areas")
+    m3.metric("Supported areas", metrics["supported"], f"{metrics['challenged']} need effort")
+    m4.metric("Positivity balance", f"{metrics['balance']}%",
+              f"{metrics['mixed']} mixed")
 
-    life = pred.get("life_predictions", [])
-    life_by_area = {row.get("area"): row for row in life}
-    snapshot = (
-        life_by_area.get("Personality", {}).get("plain")
-        or pred.get("summary", "")
-    )
-    personality = pred.get("nature_profile", {}).get("portrait", "")
-    brief = pred.get("position_brief", {})
-    dasha = brief.get("dasha", {})
-    timing = pred.get("timing", {})
-    rk = pred.get("rishikesh", {})
-    nav = rk.get("navaratna", {})
-    av = rk.get("avakhada", {})
-
-    team = []
-    for lp in life[:6]:
-        team.append(
-            f"<span class='journey-tag'>{lp.get('area','Life')} · {lp.get('verdict','Mixed')}</span>"
+    chart_col, table_col = st.columns([1.35, 1])
+    with chart_col:
+        fig = spiderweb_figure(pred, theme=theme)
+        if fig is not None:
+            st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+        else:
+            # Fallback when plotly is not installed (e.g. mid-redeploy on Streamlit Cloud).
+            st.markdown(spiderweb_svg(pred, theme=theme), unsafe_allow_html=True)
+    with table_col:
+        st.markdown("**Strength by area**")
+        st.caption("Higher = themes tend to flow more easily.")
+        st.dataframe(
+            score_table_rows(pred),
+            hide_index=True,
+            use_container_width=True,
+            height=35 * (len(score_table_rows(pred)) + 1) + 3,
         )
-    team_html = "".join(team)
-
-    career = life_by_area.get("Career", {})
-    wealth = life_by_area.get("Wealth", {})
-    family = life_by_area.get("Family / Marriage", {}) or life_by_area.get("Marriage", {})
-    health = life_by_area.get("Health", {})
-
-    chapter = dasha.get("title", timing.get("current_maha", "Current") + " period")
-    chapter_note = dasha.get("subtitle", timing.get("year_ahead", ""))
-    strengths = brief.get("areas", [])[:4]
-    strength_tags = "".join(
-        f"<span class='journey-tag'>{row.get('name','Area')} · {row.get('tone','mixed').title()}</span>"
-        for row in strengths
-    )
-
-    cautions = pred.get("cautions", [])[:4]
-    caution_html = "".join(f"<li>{item}</li>" for item in cautions)
-    lucky = pred.get("lucky", {})
-    focus_items = pred.get("focus_friendly", [])[:3]
-    focus_html = "".join(
-        f"<li>{item.get('plain', item) if isinstance(item, dict) else item}</li>"
-        for item in focus_items
-    )
-
-    st.markdown(
-        f"""
-        <div class="journey-shell">
-          <div class="journey-grid">
-            <div class="journey-card">
-              <h3><span>1</span>Your Life at a Glance</h3>
-              <p>{snapshot[:230]}</p>
-              <span class="journey-tag">{metrics['area_avg']}/100 area strength</span>
-              <span class="journey-tag">{metrics['supported']} supported</span>
-              <span class="journey-tag warn">{metrics['challenged']} challenged</span>
-            </div>
-            <div class="journey-card">
-              <h3><span>2</span>Your Life Compass</h3>
-              <p><b>Personality &amp; Nature</b><br>{personality[:130] or 'A distinct blend of instinct, skill and inner direction.'}</p>
-              <p><b>Career &amp; Status</b><br>{career.get('plain','Build skill and steady authority.')[:115]}</p>
-              <p><b>Wealth &amp; Stability</b><br>{wealth.get('plain','Plan carefully and grow through consistency.')[:115]}</p>
-            </div>
-            <div class="journey-card">
-              <h3><span>3</span>Your Planetary Team</h3>
-              {team_html}
-              <p style="margin-top:8px"><b>{pred.get('moon_sign','')}</b> Moon · <b>{pred.get('birth',{}).get('lagna','')}</b> Lagna</p>
-            </div>
-            <div class="journey-card">
-              <h3><span>4</span>Your Current Life Chapter</h3>
-              <p><b>{chapter}</b></p>
-              <p>{chapter_note[:180]}</p>
-              <p><b>Sade Sati:</b> {timing.get('sade_sati','Check current phase')}</p>
-            </div>
-            <div class="journey-card wide">
-              <h3><span>5</span>Your Next Chapters</h3>
-              {strength_tags}
-              <p><b>Focus:</b> {pred.get('focus_intent','General reading')}</p>
-              <ul>{focus_html}</ul>
-            </div>
-            <div class="journey-card">
-              <h3><span>6</span>Your Strengths &amp; Challenges</h3>
-              <ul>{caution_html or '<li>Balance effort with rest and reflection.</li>'}</ul>
-            </div>
-            <div class="journey-card">
-              <h3><span>7</span>Five Times to Focus Now</h3>
-              <ul>
-                <li>Career: {career.get('verdict','Mixed')}</li>
-                <li>Wealth: {wealth.get('verdict','Mixed')}</li>
-                <li>Family: {family.get('verdict','Mixed') if family else 'Mixed'}</li>
-                <li>Health: {health.get('verdict','Mixed')}</li>
-                <li>{pred.get('focus_intent','General reading')}: Take steady action</li>
-              </ul>
-            </div>
-            <div class="journey-card">
-              <h3><span>8</span>Your Lucky Supports</h3>
-              <span class="journey-tag">Week: {lucky.get('day','—')}</span>
-              <span class="journey-tag">Birth star: {lucky.get('nakshatra','—')}</span>
-              <span class="journey-tag">Birth quality: {nav.get('percent',metrics['birth_quality'])}%</span>
-              <p style="margin-top:10px">Nakshatra lord: <b>{lucky.get('nakshatra_lord','—')}</b><br>
-              Lucky direction: <b>{lucky.get('lucky_direction','—')}</b></p>
-            </div>
-          </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
 
 
 def render_prediction_results(

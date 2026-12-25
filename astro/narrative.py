@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Dict, List
 
 from . import reference as ref
-from .friendly_report import dignity_phrase, bindu_context
+from .friendly_report import dignity_phrase, bindu_context, offset_note
 
 # Short outer/inner temperament per sign (kept tight and everyday).
 SIGN_TRAIT = {
@@ -154,33 +154,46 @@ def _deep_dive_health(houses, nadi, nadi_meaning, yoga_name, yoga_quality, yoga_
     lord_l = ref.planet_label(lord)
     health_dom = PLANET_HEALTH.get(lord, "its associated organs")
     weak = r.lord_dignity in _WEAK_DIGNITIES
+    strong = r.lord_dignity in ("Exalted", "Own Sign", "Moolatrikona")
+    verdict = r.verdict
     verdict_line = (
         f"Your health house (6th, Ripu) is ruled by **{lord_l}**, which is "
         f"{dignity_phrase(r.lord_dignity)} in house {r.lord_house}. "
     )
     if weak:
         verdict_line += (
-            f"That weak placement is the main reason health reads as needing attention — "
-            f"it isn't something that just runs on autopilot. "
+            "That weak placement is a reason to take health seriously — "
+            "it isn't something that just runs on autopilot. "
+        )
+    elif strong and verdict != "Supported":
+        verdict_line += (
+            "The ruler itself is steady, but other influences on the house "
+            "(planets in or aspecting it) keep health from being fully automatic. "
         )
     else:
         verdict_line += "That gives your health house a reasonably steady ruler. "
 
-    sav_line = (
-        f"Its Ashtakavarga support is {bindu_context(r.sav_points)} — "
-        + (
-            "so the underlying constitution has strong backing even where the ruling planet is weak. "
-            if r.sav_points >= 30 else
-            "so underlying support is moderate to low; routine matters more here. "
+    strength = (
+        "so the underlying constitution has strong backing"
+        + (" even though the ruling planet is weak. " if weak else ". ")
+    ) if r.sav_points >= 30 else (
+        "so underlying support is moderate to low; routine matters more here. "
+    )
+    sav_line = f"Its Ashtakavarga support is {bindu_context(r.sav_points)} — {strength}"
+    note = offset_note(verdict, r.sav_points)
+    if note:
+        sav_line += note + " "
+    if weak:
+        domain_line = (
+            f"With {lord_l} under strain, take extra care around {health_dom}. "
         )
-    )
-    domain_line = (
-        f"A stressed {lord_l} classically points to care around {health_dom}. "
-    )
+    else:
+        domain_line = (
+            f"{lord_l} governs {health_dom}, so these are the areas worth keeping an eye on. "
+        )
     const_line = (
         f"Your constitution is **{nadi} Nadi** — {nadi_meaning}. "
     )
-    yoga_line = ""
     if yoga_quality != "Challenged":
         yoga_line = (
             f"On the plus side, your birth Yoga **{yoga_name}** supports vitality — "
@@ -191,11 +204,17 @@ def _deep_dive_health(houses, nadi, nadi_meaning, yoga_name, yoga_quality, yoga_
             f"Your birth Yoga **{yoga_name}** is flagged as a caution ({yoga_note}), "
             f"so disciplined self-care matters more. "
         )
-    bottom = (
-        "**Bottom line:** your health is more in your hands than automatic — "
-        "regular sleep, meals and movement (and moderation around comfort/indulgence) "
-        "are the specific levers, more than any inherent fragility."
-    )
+    if verdict == "Supported":
+        bottom = (
+            "**Bottom line:** health is naturally well supported — "
+            "regular sleep, meals and movement simply keep it that way."
+        )
+    else:
+        bottom = (
+            "**Bottom line:** your health is more in your hands than automatic — "
+            "regular sleep, meals and movement (and moderation around comfort/indulgence) "
+            "are the specific levers, more than any inherent fragility."
+        )
     return verdict_line + sav_line + domain_line + const_line + yoga_line + bottom
 
 
@@ -210,17 +229,38 @@ def _deep_dive_generic(title: str, house_num: int, houses, extra: str = "") -> s
     line = (
         f"Your {title.lower()} area is **{verdict}**. It's ruled by **{lord_l}** "
         f"({dignity_phrase(r.lord_dignity)}) in house {r.lord_house}, "
-        f"with {bindu_context(r.sav_points)} of support. "
+        f"with {bindu_context(r.sav_points)}. "
     )
-    if strong:
+    # The ruler's strength is one input; the verdict also weighs occupants,
+    # aspects and house strength — so word each case to agree with the verdict.
+    if strong and verdict == "Supported":
         line += f"{lord_l} is well placed, so this reads as a natural strength rather than a forced effort. "
+    elif strong:
+        line += (
+            f"{lord_l} itself is well placed, but other influences on this house "
+            f"(planets in or aspecting it, or its overall strength) hold it back, so "
+            f"results are {'mixed' if verdict == 'Mixed' else 'not automatic'} — "
+            f"the ruler helps, yet this area still needs conscious attention. "
+        )
+    elif weak and verdict == "Supported":
+        line += (
+            f"{lord_l} sits in a weak sign, but supportive influences on the house "
+            f"outweigh that, so this area still works in your favour. "
+        )
     elif weak:
         line += (
             f"Because {lord_l} is weak, this area won't run on autopilot — "
             f"be realistic and consistent rather than assuming it will sort itself out. "
         )
+    elif verdict == "Supported":
+        line += "The placement is workable and other factors add support. "
+    elif verdict == "Challenged":
+        line += "The placement is workable, but other pressures on this house mean it needs conscious effort. "
     else:
         line += "The placement is workable; your choices and timing shape the outcome. "
+    note = offset_note(verdict, r.sav_points)
+    if note:
+        line += note + " "
     line += f"{lord_l} governs {dom}. "
     if extra:
         line += extra

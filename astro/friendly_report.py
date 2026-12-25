@@ -70,7 +70,28 @@ def bindu_context(points: int) -> str:
         return f"{base}; **{points} is high**"
     if points >= 25:
         return f"{base}; **{points} is moderate**"
-    return f"{base}; **{points} is low** — extra effort helps"
+    return f"{base}; **{points} is low**"
+
+
+# Score bands keep every number consistent with its verdict label, so a higher
+# score can never carry a harsher label than a lower one.
+SCORE_BANDS = {"Supported": (62, 98), "Mixed": (42, 61), "Challenged": (5, 41)}
+
+
+def clamp_score(verdict: str, score: float) -> int:
+    lo, hi = SCORE_BANDS.get(verdict, (5, 98))
+    return int(max(lo, min(hi, round(score))))
+
+
+def offset_note(verdict: str, sav_points: int) -> str:
+    """One sentence reconciling house strength (bindus) with the overall verdict."""
+    if verdict == "Supported" and sav_points < 25:
+        return ("House strength (bindus) is on the low side, but the other factors "
+                "here outweigh it, so the overall verdict stays supportive.")
+    if verdict == "Challenged" and sav_points >= 30:
+        return ("House strength (bindus) is high, which softens the difficulty "
+                "but does not cancel the other pressures on this area.")
+    return ""
 
 
 def navaratna_context(percent: float) -> str:
@@ -122,6 +143,9 @@ def format_house_section(
         f"{report.lord_house} ({dignity_phrase(report.lord_dignity)}). "
         f"Ashtakavarga: {bindu_context(report.sav_points)} ({report.sav_class})."
     )
+    _off = offset_note(verdict, report.sav_points)
+    if _off:
+        technical += f" {_off}"
     # 0–100 strength for spiderweb / dashboard visuals.
     base = {"Supported": 78, "Mixed": 52, "Challenged": 28}.get(verdict, 50)
     sav_norm = max(0, min(100, (report.sav_points - 15) / 25 * 100))
@@ -136,7 +160,7 @@ def format_house_section(
         "technical": technical,
         "prediction": plain,
         "technical_basis": technical,
-        "score": max(5, min(98, score)),
+        "score": clamp_score(verdict, score),
         "sav_points": report.sav_points,
         "lord_strength": report.lord_strength,
     }
@@ -147,10 +171,21 @@ def format_personality_section(
     vaara_text: str, tithi_text: str, yoga_text: str, karana_text: str,
     lagna: str, lagna_lord: str, ll_dignity: str, ll_score: float,
     nav_verdict: str = "Mixed",
+    house_verdict: str = "",
 ) -> Dict[str, str]:
-    verdict = "Supported" if ll_score >= 0.5 else "Mixed"
-    if nav_verdict == "Auspicious":
-        verdict = "Supported"
+    # One verdict for "you": the 1st-house verdict, moderated by at most one
+    # step by birth quality, so this and the "Personality & Self" line agree.
+    if house_verdict:
+        verdict = house_verdict
+        if nav_verdict == "Auspicious":
+            if verdict == "Challenged":
+                verdict = "Mixed"
+            elif verdict == "Mixed" and ll_score >= 0.5:
+                verdict = "Supported"
+    else:
+        verdict = "Supported" if ll_score >= 0.5 else "Mixed"
+        if nav_verdict == "Auspicious":
+            verdict = "Supported"
     vshort = VERDICT_SHORT.get(verdict, verdict)
     plain = (
         f"{nak.get('nature', 'You have a distinctive nature')}. "
@@ -174,19 +209,21 @@ def format_personality_section(
         "technical": technical,
         "prediction": plain.strip(),
         "technical_basis": technical,
-        "score": max(5, min(98, score)),
+        "score": clamp_score(verdict, score),
     }
 
 
-def format_focus_line(house_num: int, report: HouseReport) -> Dict[str, str]:
+def format_focus_line(house_num: int, report: HouseReport,
+                      verdict: str = "") -> Dict[str, str]:
     theme = ref.HOUSE_THEME[house_num].title()
     friendly, sanskrit = HOUSE_FRIENDLY.get(
         house_num, (theme, ref.HOUSE_NAME.get(house_num, "")),
     )
+    verdict = verdict or report.verdict
     return {
         "plain": (
-            f"**{friendly}** — {VERDICT_SHORT.get(report.verdict, report.verdict)}. "
-            f"{pd.VERDICT_PREDICTION[report.verdict]}"
+            f"**{friendly}** — {VERDICT_SHORT.get(verdict, verdict)}. "
+            f"{pd.VERDICT_PREDICTION[verdict]}"
         ),
         "technical": (
             f"House {house_num} ({sanskrit}): lord {report.lord} "

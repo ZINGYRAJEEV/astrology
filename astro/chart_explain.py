@@ -144,40 +144,50 @@ def _gochara_lines(chart: Chart, when: datetime) -> List[str]:
 
 def _phase_area_lines(
     chart: Chart, houses, strengths, maha: str, antar: str, area: str, house: int,
-    phase_name: str, gochara_mid: List[str],
+    phase_name: str, gochara_mid: List[str], tone: str = "mixed",
 ) -> List[str]:
-    """Short practical bullets for one area inside one phase."""
+    """Short practical bullets for one area inside one phase.
+
+    ``tone`` is the chapter-level tone for this area (good / mixed / bad) — the
+    same value the chapter's key takeaways use, so the bullets never contradict it.
+    """
     r = houses[house]
-    score_tone = r.verdict
     dig_a = strengths[antar].dignity
-    dig_m = strengths[maha].dignity
     p_a, p_m = chart.planets[antar], chart.planets[maha]
     out: List[str] = []
 
     if area == "Career":
-        if r.verdict == "Challenged" or dig_a in _WEAK or p_a.house in (6, 8, 12):
+        if tone == "bad":
             out.append("Pressure or role uncertainty — avoid impulsive job jumps.")
-        elif dig_a in _STRONG or p_m.house in (10, 11):
-            out.append("Openings via skill, networks, or foreign/remote links.")
+            if phase_name == "Peak":
+                out.append("Work pressure peaks — pace yourself.")
+        elif tone == "good":
+            if dig_a in _STRONG or p_m.house in (10, 11):
+                out.append("Openings via skill, networks, or foreign/remote links.")
+            else:
+                out.append("Steady effort pays; visibility comes in waves.")
         else:
             out.append("Steady effort pays; visibility comes in waves.")
-        if phase_name == "Peak" and r.verdict != "Supported":
-            out.append("Work pressure peaks — pace yourself.")
+            if phase_name == "Peak":
+                out.append("Work pressure peaks — pace yourself.")
         if phase_name == "Settle":
             out.append("Stabilisation begins; skill upgrades help.")
 
     elif area == "Wealth":
-        if dig_a in _STRONG and p_a.house in (2, 11):
-            out.append("Stronger earning window — speech, trade, skills bring money.")
-        elif p_a.house == 12 or any("expenses" in g.lower() for g in gochara_mid):
+        if tone == "bad":
             out.append("Income may hold, but expenses rise — budget tightly.")
+        elif tone == "good":
+            if dig_a in _STRONG and p_a.house in (2, 11):
+                out.append("Stronger earning window — speech, trade, skills bring money.")
+            else:
+                out.append("Skill-based income is safer than speculation.")
+            if phase_name == "Open":
+                out.append("Often the clearer money window of this chapter.")
         else:
-            out.append("Skill-based income is safer than speculation.")
-        if phase_name == "Open":
-            out.append("Often the clearer money window of this chapter.")
+            out.append("Skill-based income is safer than speculation; keep spending in check.")
 
     elif area == "Family":
-        if r.verdict == "Challenged" or houses[7].lord_house in (6, 8, 12):
+        if tone == "bad" or r.verdict == "Challenged":
             out.append("Friction or misunderstandings — communicate slowly.")
         else:
             out.append("Bonding improves with conscious time together.")
@@ -187,16 +197,29 @@ def _phase_area_lines(
             out.append("Communication softens compared with the peak.")
 
     elif area == "Health":
-        out.append(
-            f"Sleep and routine matter more under {_pl(maha)}/{_pl(antar)} pace."
-        )
+        if tone == "bad":
+            out.append(
+                f"Health needs extra care under {_pl(maha)}/{_pl(antar)} — "
+                "sleep and routine matter most."
+            )
+        elif tone == "good":
+            out.append("Health is well supported — a steady routine keeps it that way.")
+        else:
+            out.append(
+                f"Sleep and routine matter more under {_pl(maha)}/{_pl(antar)} pace."
+            )
         if phase_name == "Peak":
             out.append("Stress-related dips more likely — protect rest.")
         if phase_name == "Settle":
             out.append("Energy tends to return if routine is kept.")
 
     else:  # Spiritual
-        if dig_m in _STRONG or maha in ("Ketu", "Jupiter") or antar in ("Ketu", "Jupiter"):
+        if tone == "bad":
+            out.append("Inner life needs effort now — keep practice small and regular.")
+        elif tone == "good" and (
+            maha in ("Ketu", "Jupiter") or antar in ("Ketu", "Jupiter")
+            or strengths[maha].dignity in _STRONG
+        ):
             out.append("Strong window for mantra, study, and inner clarity.")
         else:
             out.append("Quiet practice steadies the outer dasha noise.")
@@ -307,6 +330,7 @@ def _explain_chapter(
         for area, h in TIMING_AREAS:
             area_blocks[area] = _phase_area_lines(
                 chart, houses, strengths, maha, antar, area, h, p["name"], g_lines,
+                tone=chapter["scores"].get(area, {}).get("tone", "mixed"),
             )
         ps = datetime.fromisoformat(p["start"])
         pe = datetime.fromisoformat(p["end"])
@@ -408,14 +432,11 @@ def build_chart_explain(
     snapshot = _planet_snapshot(chart, strengths)
     gochara = _gochara_lines(chart, when)
 
+    # Built only from the per-area verdicts, so this list can never disagree
+    # with the area verdicts shown elsewhere (planet-level notes live in the
+    # planet snapshot instead).
     working = [a["name"] for a in life_areas if a["tone"] == "good"]
-    for line in snapshot["strong"][:2]:
-        working.append(line.split(" → ")[-1])
-    effort = [a["name"] for a in life_areas if a["tone"] == "bad"]
-    if moon.house == 3:
-        effort.append("Emotional restlessness (Moon in 3rd)")
-    for line in snapshot["challenged"][:1]:
-        effort.append(line.split(" → ")[0] + " pressure")
+    effort = [a["name"] for a in life_areas if a["tone"] in ("bad", "mixed")]
 
     # Favourable elements
     try:
@@ -469,9 +490,9 @@ def build_chart_explain(
             "verdict": quality_verdict,
             "quote": quality_quote,
             "balance": (
-                "Strengths and challenges are balanced."
+                "The birth-quality baseline is moderate; each life area is rated separately below."
                 if 45 <= quality_pct <= 75
-                else "Overall tone leans supportive."
+                else "The birth-quality baseline is supportive; each life area is rated separately below."
                 if quality_pct > 75
                 else "Overall tone asks for more conscious support."
             ),

@@ -132,7 +132,9 @@ def generate_prediction(
     life_predictions.append(fr.format_personality_section(
         nak, av, nav["percent"], vaara_text, tithi_text, yoga_text, karana_text,
         chart.lagna_sign, lagna_lord, ll.dignity, ll.score, nav["verdict"],
+        house_verdict=houses[1].verdict,
     ))
+    personality_verdict = life_predictions[0]["verdict"]
 
     for area_name, house_num, _subtitle in pd.LIFE_AREAS[1:]:
         r = houses[house_num]
@@ -144,7 +146,10 @@ def generate_prediction(
         life_predictions.append(fr.format_house_section(area_name, house_num, r, extra))
 
     focus_houses = INTENT_HOUSES.get(intent, INTENT_HOUSES["General reading"])
-    focus_lines = [fr.format_focus_line(h, houses[h]) for h in focus_houses]
+    focus_lines = [
+        fr.format_focus_line(h, houses[h], personality_verdict if h == 1 else "")
+        for h in focus_houses
+    ]
 
     # Timing / year ahead.
     timing = {

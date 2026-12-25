@@ -923,7 +923,10 @@ def layman_outcomes(chart: Chart) -> Dict:
             continue
         area, matter = _HL_AREA[d["from_house"]]
         q = d["quality"]
-        if q.startswith("favourable"):
+        if "dented by weak dignity" in q:
+            outcome, tone = ("— the house position is good, but its ruling planet is weak, "
+                             "so results are mixed and need steady effort.", "neutral")
+        elif q.startswith("favourable"):
             outcome, tone = ("tends to flow smoothly and bring good results.", "good")
         elif q.startswith("challenging"):
             outcome, tone = ("can bring ups and downs, so patience and steady effort pay off.",

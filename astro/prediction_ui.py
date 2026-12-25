@@ -80,6 +80,28 @@ def _render_life_block(lp: dict, theme: str) -> None:
             st.caption(technical)
 
 
+def _render_birth_profile(pred: dict, theme: str) -> None:
+    """Structured birth description: who/when/where, core signs, Panchang, current period."""
+    from .birth_profile import profile_markdown_table, profile_sections, takeaways
+
+    take = takeaways(pred)
+    if take:
+        st.markdown("**Key takeaways**")
+        for line in take:
+            st.markdown(f"- {line}")
+
+    st.markdown("#### Your birth profile")
+    sections = [(t, rows) for t, rows in profile_sections(pred) if rows]
+    for i in range(0, len(sections), 2):
+        cols = st.columns(2)
+        for col, (title, rows) in zip(cols, sections[i:i + 2]):
+            with col:
+                st.markdown(f"**{title}**")
+                st.markdown(profile_markdown_table(rows))
+    st.caption("Birth time and place drive the Ascendant and dasha. If either is approximate, "
+               "treat those two as approximate too.")
+
+
 def _render_position_brief(pred: dict, theme: str) -> None:
     """Copilot-style clear bullets from planetary positions — not a paragraph wall."""
     brief = pred.get("position_brief")
@@ -555,9 +577,7 @@ def render_prediction_results(
     # ---- 1. At a glance ----
     _step_heading(1, "At a glance", theme)
     st.markdown(pred.get("summary", pred.get("opening", "")))
-    birth_intro = pred.get("birth_intro", [])
-    if birth_intro:
-        st.caption(birth_intro[0].replace("**", ""))
+    _render_birth_profile(pred, theme)
 
     # ---- 2. Clear planetary brief (Career / Wealth / Family / Health) ----
     if pred.get("position_brief"):

@@ -591,16 +591,7 @@ def chart_explain_markdown(ex: Dict) -> str:
     for x in wve.get("effort", []):
         lines.append(f"- {x}")
 
-    fav = ex.get("favourable") or {}
     lines += [
-        "",
-        "## Favourable elements",
-        f"- Weekday: {fav.get('weekday', '—')}",
-        f"- Birth star: {fav.get('birth_star', '—')}",
-        f"- Gemstone hint: {fav.get('gemstone_hint', '—')}",
-        "",
-        "## Remedies",
-        ex.get("remedies_note", ""),
         "",
         "## Timing breakdowns (with why)",
     ]

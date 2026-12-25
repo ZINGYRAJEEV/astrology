@@ -57,22 +57,23 @@ def test_predict_from_birth():
     assert pred["focus_intent"] == "Marriage & relationships"
     md = prediction_markdown(pred)
     assert "Life Prediction" in md
-    assert "How to read this report" in md
+    assert "## Reading help" in md
     assert "Life-area strength map" in md
-    assert "1. At a glance" in md
-    assert "2. Clear picture by life area" in md
-    assert "3. Your nature & behaviour" in md
-    assert "4. Your story in plain words" in md
-    assert "5. Life areas" in md
-    assert "6. Right now" in md
-    assert "7. Deeper chart signals" in md
-    assert "8. Favourable elements" in md
+    assert "## At a glance" in md
+    assert "## Clear picture by life area" in md
+    assert "## Your nature & behaviour" in md
+    assert "## Read more about one life area" in md
+    assert "## Life areas" in md
+    assert "## Right now" in md
+    assert "## Deeper chart signals" in md
+    assert "## Simple next steps" in md
     assert "सूर्य" in md or "Sun (सूर्य)" in md
     assert "nature_profile" in pred and len(pred["nature_profile"]["placements"]) == 9
     assert "position_brief" in pred and pred["position_brief"]["areas"]
     assert "Technical basis" in md
     assert "How to read verdicts" in md or "Supported" in md
     assert "Go deeper on one life area" in md
+    assert "## Your birth profile" in md
     assert len(md) > 500
 
 
@@ -80,3 +81,21 @@ if __name__ == "__main__":
     test_generate_prediction()
     test_predict_from_birth()
     print("\nPrediction tests passed.")
+
+
+def test_birth_profile_and_markdown_structure():
+    from astro.birth_profile import profile_sections, takeaways
+    from astro.prediction import generate_prediction, prediction_markdown
+    from astro.chart_engine import BirthData, compute_chart
+    b = BirthData(name="Asha", year=1991, month=3, day=14, hour=6, minute=30,
+                  latitude=18.52, longitude=73.85, tz_offset=5.5, place="Pune")
+    pred = generate_prediction(compute_chart(b), "Overall life")
+    sections = dict(profile_sections(pred))
+    assert [t for t in sections] == ["1. Birth details", "2. Core signs",
+                                     "3. Panchang at birth", "4. Current period"]
+    assert any(r[0] == "Date" and r[1] == "14/03/1991" for r in sections["1. Birth details"])
+    assert any("Dhanishta" in r[1] for r in sections["2. Core signs"])
+    assert takeaways(pred)
+    md = prediction_markdown(pred)
+    assert md.index("## Your birth profile") < md.index("## Life-area strength map")
+    assert "Blue Sapphire" not in md

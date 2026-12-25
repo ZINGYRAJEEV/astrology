@@ -98,8 +98,7 @@ def render_chart_explain(
         fav = ex.get("favourable") or {}
         st.markdown(
             f"**Favourable:** Weekday **{fav.get('weekday', '—')}** · "
-            f"Birth star **{fav.get('birth_star', '—')}** · "
-            f"Gemstone hint: {fav.get('gemstone_hint', '—')}"
+            f"Birth star **{fav.get('birth_star', '—')}**"
         )
         st.caption(ex.get("remedies_note", ""))
 

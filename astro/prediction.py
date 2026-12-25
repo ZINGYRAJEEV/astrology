@@ -300,42 +300,34 @@ def predict_from_birth(birth: BirthData, intent: str = "General reading") -> Dic
 
 def prediction_markdown(pred: Dict) -> str:
     """Export user-friendly prediction as Markdown (same reading order as the UI)."""
+    from .birth_profile import profile_markdown_table, profile_sections, takeaways
     lines = [
         f"# Life Prediction — {pred['name']}",
         "",
-        "## How to read this report",
-        "1. At a glance → 2. Clear picture by life area → 3. Nature & behaviour → "
-        "4. Plain story → 5. Detailed cards → 6. Timing → 7. Deeper signals → 8. Next steps",
+        "_For reflection and guidance, not deterministic fate._",
         "",
-        f"> {pred.get('scope_note', fr.SCOPE_NOTE)}",
-        "",
-        pred.get("verdict_legend", fr.VERDICT_LEGEND),
-        "",
-        "## Planet names (English / हिंदी)",
-    ]
-    for eng in ref.PLANETS:
-        lines.append(f"- **{eng}** — {ref.PLANET_HINDI[eng]} ({ref.PLANET_SANSKRIT[eng]})")
-    lines.append("")
-    lines.append("## Life-area strength map (spiderweb scores)")
-    from .report_viz import life_area_scores
-    for row in life_area_scores(pred):
-        lines.append(f"- **{row['area']}**: {row['score']}/100 ({row['verdict']})")
-    lines += [
-        "",
-        "## 1. At a glance",
+        "## At a glance",
         pred.get("summary", pred.get("opening", "")),
         "",
     ]
-    birth_intro = pred.get("birth_intro", [])
-    if birth_intro:
-        lines.append("### Birth snapshot")
-        for line in birth_intro:
-            lines.append(f"- {line}")
+    take = takeaways(pred)
+    if take:
+        lines.append("### Key takeaways")
+        lines += [f"- {t}" for t in take]
         lines.append("")
+    lines.append("## Your birth profile")
+    for title, rows in profile_sections(pred):
+        if rows:
+            lines += [f"### {title}", profile_markdown_table(rows), ""]
+    lines.append("## Life-area strength map")
+    from .report_viz import life_area_scores
+    for row in life_area_scores(pred):
+        lines.append(f"- **{row['area']}**: {row['score']}/100 ({row['verdict']})")
+    lines.append("")
 
     brief = pred.get("position_brief")
     if brief:
-        lines.append("## 2. Clear picture by life area")
+        lines.append("## Clear picture by life area")
         lines.append(f"### {brief.get('title', 'Lahiri chart interpretation')}")
         if brief.get("insight"):
             lines += [brief["insight"], ""]
@@ -371,7 +363,7 @@ def prediction_markdown(pred: Dict) -> str:
 
     profile = pred.get("nature_profile")
     if profile:
-        lines.append("## 3. Your nature & behaviour")
+        lines.append("## Your nature & behaviour")
         lines += [profile["portrait"], ""]
         if profile.get("traits"):
             lines.append("### Key nature traits")
@@ -392,8 +384,13 @@ def prediction_markdown(pred: Dict) -> str:
 
     narrative = pred.get("narrative")
     if narrative:
-        lines.append("## 4. Your story in plain words")
+        lines.append("## Read more about one life area")
+        _dup = {"Your foundational placements", "What's working in your favour",
+                "What needs more conscious effort", "Where you are right now (timing)",
+                "The planets to watch"}
         for heading, text in narrative["overview"]:
+            if heading in _dup:
+                continue
             lines += [f"### {heading}", text, ""]
         if narrative.get("deep_dives"):
             lines.append("### Go deeper on one life area")
@@ -409,7 +406,7 @@ def prediction_markdown(pred: Dict) -> str:
         ("What needs effort & attention", groups.get("needs_effort", [])),
     ]
     if any(items for _, items in section_map):
-        lines.append("## 5. Life areas (detailed cards)")
+        lines.append("## Life areas (detailed cards)")
         for section_title, items in section_map:
             if not items:
                 continue
@@ -423,7 +420,7 @@ def prediction_markdown(pred: Dict) -> str:
                     "",
                 ]
 
-    lines.append("## 6. Right now — focus, timing & watch points")
+    lines.append("## Right now — focus, timing & watch points")
     lines.append(f"**Your focus:** {pred['focus_intent']}")
     for fl in pred.get("focus_friendly", []):
         if isinstance(fl, dict):
@@ -449,7 +446,7 @@ def prediction_markdown(pred: Dict) -> str:
             lines.append(f"- {c}")
         lines.append("")
 
-    lines.append("## 7. Deeper chart signals (optional)")
+    lines.append("## Deeper chart signals (optional)")
     yogas = pred.get("yogas")
     if yogas:
         lines.append("### Notable yogas")
@@ -483,14 +480,18 @@ def prediction_markdown(pred: Dict) -> str:
             lines.append("")
 
     lk = pred["lucky"]
-    lines += [
-        "## 8. Favourable elements & next steps",
-        f"- Weekday energy: {lk['day']}",
-        f"- Birth star: {lk['nakshatra']} (lord {lk['nakshatra_lord']})",
-        f"- Gemstone hint: {lk['gemstone_hint']}",
-        "",
-        pred.get("remedies_note", ""),
-        "",
-        "_Hrishikesh Panchang tradition · Lahiri sidereal · For guidance, not deterministic fate._",
-    ]
+    lines += ["## Simple next steps",
+              f"- Supportive day: {lk['day']}",
+              f"- Birth star: {lk['nakshatra']} (lord {lk['nakshatra_lord']})"]
+    if lk.get("mantra_hint"):
+        lines.append(f"- Mantra: {lk['mantra_hint']}")
+    for r in pred.get("remedies_summary") or []:
+        lines.append(f"- Planet worth supporting: **{r['planet']}** \u2014 {r['rationale']}")
+    lines += ["", pred.get("remedies_note", ""), "",
+              "## Reading help", f"> {pred.get('scope_note', fr.SCOPE_NOTE)}", "",
+              pred.get("verdict_legend", fr.VERDICT_LEGEND), "",
+              "**Planet names (English / \u0939\u093f\u0902\u0926\u0940)**"]
+    for eng in ref.PLANETS:
+        lines.append(f"- {eng} \u2014 {ref.PLANET_HINDI[eng]} ({ref.PLANET_SANSKRIT[eng]})")
+    lines += ["", "_Hrishikesh Panchang tradition \u00b7 Lahiri sidereal._"]
     return "\n".join(lines)

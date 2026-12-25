@@ -90,7 +90,7 @@ def dashboard_metrics(pred: Dict) -> Dict:
         "score": avg, "good": supported, "caution": challenged, "neutral": mixed,
     }
     return {
-        "birth_quality": int(nav.get("percent", 0) or 0),
+        "birth_quality": int(round(nav.get("percent", 0) or 0)),
         "birth_verdict": nav.get("verdict", "—"),
         "area_avg": avg,
         "supported": supported,

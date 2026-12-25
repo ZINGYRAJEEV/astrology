@@ -10,6 +10,7 @@ from astro import geo
 from astro import persistence
 from astro.active_chart import active_options, is_active_choice, get_active_birth
 from astro.chart_engine import BirthData, compute_chart
+from astro.journey import render_page_summary
 from astro.varshaphal import varshaphal, varshaphal_markdown
 
 st.set_page_config(page_title="Varshaphal", page_icon="\U0001f382", layout="wide")
@@ -78,6 +79,7 @@ if "vp_birth" not in st.session_state:
     st.stop()
 
 chart = compute_chart(st.session_state["vp_birth"])
+render_page_summary(chart.birth, (6,), "Your year-by-year map", "vp_sum")
 vp = varshaphal(chart, st.session_state["vp_year"])
 native = chart.birth.name or "Native"
 

@@ -399,6 +399,11 @@ def render_prediction_results(
     """Render a guided, top-to-bottom prediction report for a layman reader."""
     rk = pred.get("rishikesh", {})
 
+    # ---- One-page visual summary (Life Journey) ----
+    if show_header:
+        from .journey import render_journey
+        render_journey(pred, key=f"journey_{theme}")
+
     # ---- Visual dashboard (spiderweb + KPIs) ----
     if show_header:
         _render_dashboard(pred, theme)

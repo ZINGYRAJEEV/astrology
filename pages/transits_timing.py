@@ -11,6 +11,7 @@ from astro import geo
 from astro import persistence
 from astro.active_chart import active_options, is_active_choice, get_active_birth
 from astro.chart_engine import BirthData, compute_chart
+from astro.journey import render_page_summary
 from astro.gochar import gochar_report
 from astro.dasha_calc import (
     compute_vimshottari, current_dasha_full, upcoming_changes,
@@ -90,6 +91,7 @@ if "tt_chart_birth" not in st.session_state:
     st.stop()
 
 chart = compute_chart(st.session_state["tt_chart_birth"])
+render_page_summary(chart.birth, (4,), "Your current chapter", "tt_sum")
 when = datetime.combine(st.session_state["tt_asof_val"], time(12, 0))
 
 # ---------------------------------------------------------------------------

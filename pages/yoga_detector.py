@@ -10,6 +10,7 @@ from astro import geo
 from astro import persistence
 from astro.active_chart import active_options, is_active_choice, get_active_birth
 from astro.chart_engine import BirthData, compute_chart
+from astro.journey import render_page_summary
 from astro.yogas import detect_yogas, yogas_markdown
 
 st.set_page_config(page_title="Yoga Detector", page_icon="\U0001f9ff", layout="wide")
@@ -87,6 +88,7 @@ if "yg_birth" not in st.session_state:
     st.stop()
 
 chart = compute_chart(st.session_state["yg_birth"])
+render_page_summary(chart.birth, (3, 7), "Your planets, strengths and challenges", "yg_sum")
 yogas = detect_yogas(chart)
 name = chart.birth.name or "Native"
 

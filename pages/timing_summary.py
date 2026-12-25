@@ -10,6 +10,7 @@ from astro import geo
 from astro import persistence
 from astro.active_chart import active_options, is_active_choice, get_active_birth
 from astro.chart_engine import BirthData, compute_chart
+from astro.journey import render_page_summary
 from astro.timing_summary import build_timing_summary, timing_summary_markdown
 from astro.timing_viz import render_timing_viz
 from astro.chart_explain import build_chart_explain, chart_explain_markdown
@@ -99,6 +100,7 @@ if "ts_birth" not in st.session_state or st.session_state["ts_birth"] is None:
     st.stop()
 
 chart = compute_chart(st.session_state["ts_birth"])
+render_page_summary(chart.birth, (4, 5, 6), "Your timing", "ts_sum")
 when = datetime.combine(as_of, time(12, 0))
 summary = build_timing_summary(
     chart, when=when, horizon_years=float(horizon),

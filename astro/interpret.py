@@ -99,6 +99,15 @@ class HouseReport:
     sav_class: str = ""  # "Highly auspicious" / "Stable" / "Challenging"
 
 
+# Natural significators (karakas) by house — used so that, e.g., Saturn's aspect
+# on the 10th house (career) is not counted as an affliction.
+_KARAKAS = {
+    1: ("Sun",), 2: ("Jupiter",), 4: ("Moon",), 5: ("Jupiter",),
+    6: ("Mars", "Saturn"), 7: ("Venus",), 9: ("Jupiter", "Sun"),
+    10: ("Sun", "Mercury", "Jupiter", "Saturn"),
+}
+
+
 def analyse_house(chart: Chart, house: int, strengths: Dict[str, PlanetStrength],
                   sav: Dict = None) -> HouseReport:
     from .ashtakavarga import compute_sav, classify
@@ -141,22 +150,49 @@ def analyse_house(chart: Chart, house: int, strengths: Dict[str, PlanetStrength]
         signals.append(f"Lord {lord} sits in supportive house {lord_pos.house}.")
         pos += 1
 
-    # 3) Occupants.
+    # 3) Occupants — weighed by house type and by the occupant's own strength.
     for occ in occupants:
         if occ in ref.NATURAL_BENEFICS:
             signals.append(f"Benefic {occ} occupies the house.")
             pos += 1
+        elif house in ref.UPACHAYA:
+            # Malefics do well in the growth houses (3, 6, 10, 11).
+            signals.append(
+                f"{occ} sits in growth house {house} — a supportive placement for a harder planet."
+            )
+            pos += 1
         else:
             signals.append(f"Malefic {occ} occupies the house.")
             neg += 1
+        occ_dig = strengths[occ].dignity if occ in strengths else ""
+        if occ_dig in ("Exalted", "Own Sign", "Moolatrikona"):
+            signals.append(f"{occ} is strong ({occ_dig}) in this house.")
+            pos += 1
+        elif occ_dig == "Debilitated":
+            signals.append(f"{occ} is weak ({occ_dig}) in this house.")
+            neg += 1
 
-    # 4) Aspects.
+    # 4) Aspects. A planet that is a natural significator (karaka) of the house
+    #    is not counted against it, even if it is a malefic (e.g. Saturn on career).
     for a in aspects_on_house(chart, house):
         if a["planet"] in occupants:
             continue
         if a["is_benefic"]:
             signals.append(f"Benefic {a['planet']} aspects from house {a['from_house']}.")
             pos += 1
+        elif a["planet"] in _KARAKAS.get(house, ()):
+            k_dig = strengths[a["planet"]].dignity if a["planet"] in strengths else ""
+            if k_dig in ("Exalted", "Own Sign", "Moolatrikona"):
+                signals.append(
+                    f"{a['planet']}, a strong natural significator of this area "
+                    f"({k_dig}), aspects from house {a['from_house']}."
+                )
+                pos += 1
+            else:
+                signals.append(
+                    f"{a['planet']} (a natural significator of this area) aspects from "
+                    f"house {a['from_house']} — neutral."
+                )
         else:
             signals.append(f"Malefic {a['planet']} aspects from house {a['from_house']}.")
             neg += 1

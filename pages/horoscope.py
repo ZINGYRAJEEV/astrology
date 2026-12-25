@@ -230,17 +230,13 @@ intent = st.selectbox(
     index=len(INTENT_HOUSES) - 1,
     help="Shapes which life areas the reading emphasises.",
 )
-with st.expander("Chart display options", expanded=False):
-    style = st.radio("Chart style", ["South Indian", "North Indian"], horizontal=True)
-    varga = st.radio("Chart", ["D1 (Rashi)", "D9 (Navamsha)"], horizontal=True)
-varga_key = "D9" if varga.startswith("D9") else "D1"
 
 st.caption("Start with **1 Your Report**. Other tabs are for detail: Chart, Evaluation, Remedies, Timing.")
 
 
 def _tab_banner(step: str, title: str, purpose: str) -> None:
     """One-line purpose line so each tab is self-explanatory."""
-    st.markdown(f"**{title}** \u2014 {purpose}")
+    st.markdown(f"**{title}** \u2014 {purpose}", unsafe_allow_html=True)
 
 
 tab_pred, tab0, tab1, tab2, tab3, tab4, tab5 = st.tabs([
@@ -248,7 +244,7 @@ tab_pred, tab0, tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "2 \U0001f4d6 Focus reading",
     "3 Chart",
     "4 Evaluation",
-    "5 Synthesis & remedies",
+    "5 Remedies & download",
     "6 Timing & Transits",
     "7 \U0001fab7 Witness",
 ])
@@ -347,10 +343,6 @@ with tab0:
             unsafe_allow_html=True,
         )
 
-    if reading["timing"]:
-        st.markdown("#### What's happening in your life right now")
-        st.markdown(f"<div class='card'>{reading['timing']}</div>", unsafe_allow_html=True)
-
     st.markdown("#### Simple action steps")
     steps_html = "".join(
         f"<li style='margin-bottom:6px'>{s}</li>" for s in reading["actions"]
@@ -372,9 +364,14 @@ with tab1:
     _tab_banner(
         "Tab 3 · See the kundli",
         "Chart",
-        "Visual birth chart (South/North Indian, D-1 or D-9) and the planet table. "
-        "Change display options above the tabs.",
+        "Visual birth chart (South/North Indian, D-1 or D-9) and the planet table.",
     )
+    opt1, opt2 = st.columns(2)
+    with opt1:
+        style = st.radio("Chart style", ["South Indian", "North Indian"], horizontal=True)
+    with opt2:
+        varga = st.radio("Chart", ["D1 (Rashi)", "D9 (Navamsha)"], horizontal=True)
+    varga_key = "D9" if varga.startswith("D9") else "D1"
     left, right = st.columns([1, 1])
     with left:
         st.markdown("#### Kundli diagram")
@@ -514,7 +511,7 @@ with tab2:
             f"({p['count']} agreeing indicators): {p['detail']}</div>",
             unsafe_allow_html=True,
         )
-    st.caption("Next: Tab 5 · Synthesis & remedies for written advice and Upaye.")
+    st.caption("Next: Tab 5 · Remedies & download for written advice and Upaye.")
 
 # ===========================================================================
 # 5. SYNTHESIS & REMEDIES

@@ -14,6 +14,7 @@ from .chart_engine import Chart
 from .combinations import planet_in_house
 from .narrative import SIGN_TRAIT, PLANET_DOMAIN
 from .strength_calc import all_strengths
+from .interpret import analyse_all_houses
 
 _HOUSE_BEHAVIOUR = {
     1: "how you present yourself and your core personality",
@@ -62,6 +63,9 @@ def build_nature_profile(chart: Chart) -> Dict:
         f"{_HOUSE_BEHAVIOUR.get(ll.house, 'life direction')}.",
     ]
 
+    houses = analyse_all_houses(chart)
+    strong_d = ("Exalted", "Own Sign", "Moolatrikona")
+    weak_d = ("Debilitated", "Enemy's Sign")
     placements: List[Dict] = []
     for pname in ref.PLANETS:
         p = chart.planets[pname]
@@ -76,6 +80,20 @@ def build_nature_profile(chart: Chart) -> Dict:
             f"({ref.sign_label(p.sign)}, {dignity}) — governs "
             f"{PLANET_DOMAIN.get(pname, 'its themes')}. {effect}"
         )
+        # Bridge: the planet's own strength and its house's overall verdict can
+        # differ; say so openly instead of leaving two opposite-looking lines.
+        hv = houses[p.house].verdict if p.house in houses else ""
+        if hv and dignity in strong_d and hv != "Supported":
+            nature_line += (
+                f" **Note:** {ref.planet_label(pname)} itself is strong, but the "
+                f"{ordinal(p.house)} house as a whole is rated **{hv}** (other influences "
+                f"act on it), so these gifts come with some effort rather than automatically."
+            )
+        elif hv == "Supported" and dignity in weak_d:
+            nature_line += (
+                f" **Note:** {ref.planet_label(pname)} is in a weak sign, but the "
+                f"{ordinal(p.house)} house is rated **Supported**, which softens the strain."
+            )
         placements.append({
             "planet": pname,
             "label": ref.planet_label(pname),

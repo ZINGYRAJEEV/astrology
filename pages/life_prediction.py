@@ -135,7 +135,8 @@ if _pb is not None:
                 st.write(_ev["summary"])
                 for _w in _ev["windows"]:
                     st.markdown(f"- **{_w['label']}** \u00b7 {_w['period']} "
-                                f"({_w['dasha_text']}) \u00b7 window: {_w['window_text']}")
+                                f"({_w['dasha_text']}) \u00b7 window: {_w['window_text']}"
+                                + (f" \u00b7 **sharpest: {_w['narrow_text']}**" if _w["narrow_text"] else ""))
         st.download_button("Download event timing", event_timing_markdown(_res),
                            file_name="event_timing.md", key="evt_dl")
 

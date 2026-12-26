@@ -22,7 +22,7 @@ from typing import Dict, List, Optional
 
 from . import reference as ref
 from .chart_engine import Chart
-from .dasha_calc import compute_vimshottari
+from .dasha_calc import _pratyantardashas, compute_vimshottari
 from .gochar import transit_positions
 
 # houses: first = primary house. karakas: natural significators.
@@ -154,6 +154,25 @@ def _transit_windows(chart: Chart, spec: Dict, start: datetime, end: datetime,
     return wins
 
 
+def _narrow(antar, links: Dict[str, Dict], win: Optional[Dict], lo: datetime, hi: datetime):
+    """Tighten a transit window to the best Pratyantar (sub-sub period) inside it.
+
+    Returns (start, end, planet, reasons) or None when no sub-period is linked.
+    """
+    if not win:
+        return None
+    w_s, w_e = win["start"], win["end"] + timedelta(days=_STEP_DAYS)
+    best = None
+    for pr in _pratyantardashas(antar.lord, antar.start, antar.years):
+        s, e = max(pr.start, w_s, lo), min(pr.end, w_e, hi)
+        if s >= e:
+            continue
+        sc = links[pr.lord]["score"]
+        if sc >= 2.0 and (best is None or sc > best[0]):
+            best = (sc, s, e, pr.lord, links[pr.lord]["why"])
+    return best[1:] if best else None
+
+
 def _fmt(d: datetime) -> str:
     return d.strftime("%b %Y")
 
@@ -192,7 +211,14 @@ def build_event_timing(
                                                 (w["end"] - w["start"]).days),
                            default=None)
                 score = dscore + (3.0 if best else 0.0) + (1.5 if best and len(best["by"]) > 1 else 0.0)
+                nar = _narrow(antar, links, best, s, e)
+                if nar:
+                    score += 1.5
                 cands.append({
+                    "narrow_start": nar[0] if nar else None,
+                    "narrow_end": nar[1] if nar else None,
+                    "narrow_by": nar[2] if nar else "",
+                    "narrow_why": nar[3] if nar else [],
                     "maha": maha.lord, "antar": antar.lord,
                     "dasha_start": s, "dasha_end": e,
                     "score": round(score, 1),
@@ -209,6 +235,9 @@ def build_event_timing(
             c["label"] = _label(c["score"], bool(c["transit_by"]))
             c["period"] = f"{c['maha']} / {c['antar']}"
             c["dasha_text"] = f"{_fmt(c['dasha_start'])} – {_fmt(c['dasha_end'])}"
+            c["narrow_text"] = (
+                f"{c['narrow_start']:%d %b %Y} – {c['narrow_end']:%d %b %Y} ({c['narrow_by']} sub-period)"
+                if c["narrow_start"] else "")
             c["window_text"] = (f"{_fmt(c['window_start'])} – {_fmt(c['window_end'])}"
                                 if c["window_start"] else "No strong transit trigger in this period")
         out_events.append({
@@ -242,7 +271,8 @@ def event_timing_markdown(res: Dict) -> str:
         lines += [f"## {ev['event']} - {ev['blurb']}", ev["summary"], ""]
         for w in ev["windows"]:
             lines.append(f"- **{w['label']}** · {w['period']} ({w['dasha_text']}) · "
-                         f"likely window: {w['window_text']}")
+                         f"likely window: {w['window_text']}"
+                         + (f" · sharpest: {w['narrow_text']}" if w["narrow_text"] else ""))
         lines.append("")
     lines.append("_These are tendencies from dasha and transit alignment, not guarantees._")
     return "\n".join(lines)

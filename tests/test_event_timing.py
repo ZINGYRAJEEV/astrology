@@ -51,3 +51,17 @@ def test_markdown_renders():
     chart = compute_chart(BIRTH)
     md = event_timing_markdown(build_event_timing(chart, when=WHEN, horizon_years=8, events=["Education"]))
     assert "Education" in md and "tendencies" in md
+
+
+def test_narrow_window_inside_transit_window():
+    chart = compute_chart(BIRTH)
+    res = build_event_timing(chart, when=WHEN, horizon_years=12)
+    seen = 0
+    for ev in res["events"]:
+        for w in ev["windows"]:
+            if w["narrow_start"]:
+                seen += 1
+                assert w["window_start"] <= w["narrow_start"] < w["narrow_end"] <= w["window_end"]
+                assert w["narrow_text"] and w["narrow_by"]
+                assert (w["narrow_end"] - w["narrow_start"]).days <= (w["window_end"] - w["window_start"]).days
+    assert seen >= 1

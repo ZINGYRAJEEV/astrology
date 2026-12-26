@@ -559,6 +559,20 @@ with tab3:
             unsafe_allow_html=True,
         )
 
+    from astro.doshas import detect_doshas
+    st.markdown("### Doshas & specific remedies")
+    st.caption("Each finding names the chart fact behind it. A dosha is a tendency to manage, not a fate.")
+    _dres = detect_doshas(chart)
+    if not _dres["doshas"]:
+        st.success("None of the six common doshas (Kaal Sarp, Pitra, Manglik, Guru Chandal, Shrapit, Grahan) are present.")
+    for _d in _dres["doshas"]:
+        _rems = "<br>".join(f"\U0001f64f {r}" for r in _d["remedies"])
+        st.markdown(
+            f"<div class='card'><b>{_d['name']} dosha</b> \u2014 {_d['strength']}<br>"
+            f"<span class='subtle'>{_d['detail']} Tends to affect: {_d['affects']}</span><br>{_rems}</div>",
+            unsafe_allow_html=True,
+        )
+
     st.markdown("### Download report")
     md = build_markdown(chart, intent)
     d1, d2 = st.columns(2)
@@ -617,6 +631,19 @@ with tab4:
     with st.expander("Phase explanation (why periods behave this way)", expanded=False):
         explain = build_chart_explain(chart, timing=timing_sum, horizon_years=6)
         render_chart_explain(explain, theme="horoscope", show_summary=False, show_timing=True)
+
+    from astro.event_timing import build_event_timing
+    st.markdown("### When will it happen?")
+    st.caption("Likely windows from Dasha support plus a Jupiter transit trigger. Tendencies, not guarantees.")
+    _evs = build_event_timing(chart, horizon_years=10, events=["Marriage", "Career change / growth", "Children"])
+    for _ev in _evs["events"]:
+        _lines = "<br>".join(
+            f"<b>{w['label']}</b> \u00b7 {w['period']} \u00b7 {w['window_text']}"
+            + (f" \u00b7 sharpest: {w['narrow_text']}" if w["narrow_text"] else "")
+            for w in _ev["windows"])
+        st.markdown(f"<div class='card'><b>{_ev['event']}</b><br><span class='subtle'>{_ev['summary']}</span><br>{_lines}</div>",
+                    unsafe_allow_html=True)
+    st.caption("More events (foreign travel, property, education, wealth) are on the Life Prediction page.")
 
     st.markdown("### Full Mahadasha table")
     drows = []

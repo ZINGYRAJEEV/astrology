@@ -158,3 +158,18 @@ if _pb is not None:
         st.caption("Not found: " + ", ".join(_dres["clear"]))
     st.download_button("Download doshas & remedies", doshas_markdown(_dres),
                        file_name="doshas.md", key="dosha_dl")
+
+# ---- Weak-planet remedies ---------------------------------------------------
+if _pb is not None:
+    from astro.planet_remedies import weak_planet_remedies
+    _weak = weak_planet_remedies(compute_chart(_pb))
+    if _weak:
+        st.markdown("## \U0001fa90 Weak planets & what to do")
+        st.caption("Practices tied to the specific weakness. No gemstones needed.")
+        for _r in _weak:
+            with st.container(border=True):
+                st.markdown(f"**{_r['issue']}**")
+                st.caption("Touches: " + ", ".join(_r["areas"]))
+                if _r["note"]:
+                    st.write(_r["note"])
+                st.markdown(f"- Mantra: {_r['mantra']}\n- Charity: {_r['charity']}")

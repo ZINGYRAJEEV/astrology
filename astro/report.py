@@ -22,6 +22,52 @@ from .ashtakavarga import compute_sav
 from . import wisdom
 
 
+def _extra_sections(chart: Chart):
+    """Doshas and event timing as plain data, shared by the Markdown and PDF builders.
+
+    Returns [(title, note, [(heading, [lines])])]. Never raises: a failure here
+    must not break the rest of the report.
+    """
+    out = []
+    try:
+        from .doshas import detect_doshas
+        res = detect_doshas(chart)
+        items = []
+        for d in res["doshas"]:
+            items.append((f"{d['name']} dosha - {d['strength']}",
+                          [d["detail"], "Tends to affect: " + d["affects"]]
+                          + ["Remedy: " + r for r in d["remedies"]]))
+        if not items:
+            items.append(("None of the six common doshas are present", []))
+        elif res["clear"]:
+            items.append(("Not found", [", ".join(res["clear"])]))
+        out.append(("Doshas and Specific Remedies",
+                    "Each finding names the chart fact behind it. A dosha is a tendency to manage, not a fate.",
+                    items))
+    except Exception:  # pragma: no cover - defensive
+        pass
+    try:
+        from .event_timing import build_event_timing
+        res = build_event_timing(chart, horizon_years=10)
+        items = []
+        for ev in res["events"]:
+            lines = [ev["summary"]]
+            for w in ev["windows"]:
+                t = f"{w['label']}: {w['period']} ({w['dasha_text']}), likely window {w['window_text']}"
+                if w["narrow_text"]:
+                    t += f", sharpest {w['narrow_text']}"
+                lines.append(t)
+            items.append((f"{ev['event']} - {ev['blurb']}", lines))
+        out.append(("When Will It Happen? Event Timing",
+                    "Windows come from Dasha support plus a Jupiter transit trigger over the next 10 years. "
+                    "They are tendencies for reflection, not predictions: a test on real marriage dates "
+                    "found them no better than chance.",
+                    items))
+    except Exception:  # pragma: no cover - defensive
+        pass
+    return out
+
+
 def build_markdown(chart: Chart, intent: str = "General reading") -> str:
     syn = synthesize(chart, intent)
     strengths = all_strengths(chart)
@@ -119,6 +165,16 @@ def build_markdown(chart: Chart, intent: str = "General reading") -> str:
         lines.append(f"- Mantra: {rec['mantra']}")
         lines.append(f"- Charity: {rec['charity']}")
         lines.append("")
+
+    for title, note, items in _extra_sections(chart):
+        lines.append(f"## {title}")
+        lines.append(f"_{note}_")
+        lines.append("")
+        for head, body_lines in items:
+            lines.append(f"### {head}")
+            for t in body_lines:
+                lines.append(f"- {t}")
+            lines.append("")
 
     wr = wisdom.witness_reading(chart)
     lines.append("## The Witness (Ashtavakra Gita)")
@@ -235,6 +291,18 @@ def build_pdf(chart: Chart, intent: str = "General reading") -> bytes:
             f"Gemstone: {rec['gemstone']}. Mantra: {rec['mantra']}. Charity: {rec['charity']}.",
             body))
         flow.append(Spacer(1, 3))
+
+    from xml.sax.saxutils import escape as _esc
+    for title, note, items in _extra_sections(chart):
+        flow.append(Spacer(1, 6))
+        flow.append(Paragraph(_esc(title), h2))
+        flow.append(Paragraph(f"<i>{_esc(note)}</i>", body))
+        flow.append(Spacer(1, 3))
+        for head, body_lines in items:
+            flow.append(Paragraph(f"<b>{_esc(head)}</b>", body))
+            for t in body_lines:
+                flow.append(Paragraph("&bull; " + _esc(t), body))
+            flow.append(Spacer(1, 3))
 
     # Witness (Ashtavakra) reflection.
     wr = wisdom.witness_reading(chart)

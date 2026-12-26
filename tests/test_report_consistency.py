@@ -99,3 +99,15 @@ def test_working_vs_effort_follow_area_verdicts(report):
     wve = ex["working_vs_effort"]
     assert set(wve["working"]) == good
     assert set(wve["effort"]) == other
+
+
+def test_report_includes_doshas_and_event_timing():
+    from astro.chart_engine import BirthData, compute_chart
+    from astro.report import build_markdown, build_pdf
+    c = compute_chart(BirthData(name="t", year=1990, month=5, day=15, hour=10, minute=30,
+                                latitude=28.6139, longitude=77.2090, tz_offset=5.5, place="Delhi"))
+    md = build_markdown(c)
+    assert "Doshas and Specific Remedies" in md and "Event Timing" in md
+    assert "Marriage - " in md and "Shrapit dosha" in md
+    pdf = build_pdf(c)
+    assert pdf[:4] == b"%PDF" and len(pdf) > 5000

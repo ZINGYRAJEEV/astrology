@@ -85,6 +85,7 @@ if submitted or use_active:
     chart = compute_chart(birth)
     pred = generate_prediction(chart, intent)
     st.session_state["prediction"] = pred
+    st.session_state["prediction_birth"] = birth
     from astro.notify import notify_scan_complete, prediction_alert_snippet
     _once = f"life:{birth.name}:{birth.year}-{birth.month}-{birth.day}:{intent}"
     _ok, _ = notify_scan_complete(
@@ -113,3 +114,46 @@ if "prediction" not in st.session_state:
     st.stop()
 
 render_prediction_results(st.session_state["prediction"], theme="default")
+
+# ---- When will it happen? (event timing) ----------------------------------
+_pb = st.session_state.get("prediction_birth")
+if _pb is not None:
+    from astro.event_timing import EVENTS, build_event_timing, event_timing_markdown
+    st.markdown("## \U0001f552 When will it happen?")
+    st.caption("Likely windows from Dasha support plus a Jupiter transit trigger. "
+               "Tendencies, not guarantees.")
+    _c1, _c2 = st.columns([2, 1])
+    with _c1:
+        _picked = st.multiselect("Events", list(EVENTS), default=list(EVENTS)[:4], key="evt_pick")
+    with _c2:
+        _yrs = st.slider("Look ahead (years)", 3, 30, 10, key="evt_years")
+    if _picked:
+        _res = build_event_timing(compute_chart(_pb), horizon_years=_yrs, events=_picked)
+        for _ev in _res["events"]:
+            with st.container(border=True):
+                st.markdown(f"**{_ev['event']}** \u2014 {_ev['blurb']}")
+                st.write(_ev["summary"])
+                for _w in _ev["windows"]:
+                    st.markdown(f"- **{_w['label']}** \u00b7 {_w['period']} "
+                                f"({_w['dasha_text']}) \u00b7 window: {_w['window_text']}")
+        st.download_button("Download event timing", event_timing_markdown(_res),
+                           file_name="event_timing.md", key="evt_dl")
+
+# ---- Doshas & remedies ------------------------------------------------------
+if _pb is not None:
+    from astro.doshas import detect_doshas, doshas_markdown
+    st.markdown("## \U0001f9ff Doshas & remedies")
+    st.caption("Each finding names the chart fact behind it. A dosha is a tendency to manage, not a fate.")
+    _dres = detect_doshas(compute_chart(_pb))
+    if not _dres["doshas"]:
+        st.success("None of the six common doshas are present in this chart.")
+    for _d in _dres["doshas"]:
+        with st.container(border=True):
+            st.markdown(f"**{_d['name']} dosha** \u2014 {_d['strength']}")
+            st.write(_d["detail"])
+            st.caption(f"Tends to affect: {_d['affects']}")
+            st.markdown("**Remedies**\n" + "\n".join(f"- {r}" for r in _d["remedies"]))
+    if _dres["clear"]:
+        st.caption("Not found: " + ", ".join(_dres["clear"]))
+    st.download_button("Download doshas & remedies", doshas_markdown(_dres),
+                       file_name="doshas.md", key="dosha_dl")

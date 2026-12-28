@@ -1,0 +1,25 @@
+"""The generated server files Android and Play depend on."""
+
+import json
+
+from deploy.start import PACKAGE, build
+
+
+def test_build_writes_asset_links_and_config(tmp_path):
+    conf = build(tmp_path, {"PORT": "8080", "ANDROID_CERT_SHA256": "aa:bb, cc:dd",
+                            "CONTACT_EMAIL": "help@example.com"})
+    www = tmp_path / "www"
+    target = json.loads((www / ".well-known" / "assetlinks.json").read_text())[0]["target"]
+    assert target["package_name"] == PACKAGE
+    assert target["sha256_cert_fingerprints"] == ["AA:BB", "CC:DD"]
+    assert "listen 8080;" in conf.read_text()
+    assert "__" not in conf.read_text()
+    assert "help@example.com" in (www / "privacy.html").read_text(encoding="utf-8")
+    manifest = json.loads((www / "manifest.webmanifest").read_text())
+    for icon in manifest["icons"]:
+        assert (www / icon["src"].lstrip("/")).is_file()
+
+
+def test_build_without_fingerprint_publishes_no_links(tmp_path):
+    build(tmp_path, {})
+    assert json.loads((tmp_path / "www" / ".well-known" / "assetlinks.json").read_text()) == []

@@ -6,3 +6,5 @@ charts.db
 .venv
 .venv_cloud
 .streamlit/secrets.toml
+android
+.github

@@ -4,3 +4,7 @@ charts.db
 .venv/
 .venv_cloud/
 .streamlit/secrets.toml
+*.jks
+*.keystore
+android/.gradle/
+android/**/build/

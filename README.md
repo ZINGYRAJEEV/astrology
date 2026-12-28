@@ -22,7 +22,7 @@ APIs, no network dependency for the core calculations.
 | 6. 12-step wizard | `app.py` | Three-phase Streamlit UI |
 | 7. Report | `astro/report.py` | Markdown + PDF auto-generated report |
 | 8. Viewer | `astro/viewer.py` | SVG chart wheel/grid with hover tooltips |
-| 9. Persistence | `astro/persistence.py` | SQLite save / load / compare charts |
+| 9. Persistence | `astro/persistence.py` | Save / load / compare charts, private to each session |
 | 10. Panchang | `astro/panchang.py`, `pages/1_Panchang.py` | Daily ऋषिकेश पंचांग (Tithi, Nakshatra, Yoga, Karana, muhurtas, Choghadiya) |
 | 11. Prediction | `astro/prediction.py`, `pages/2_Prediction.py` | Personal predictions from name + birth date/time/place + Panchang at birth |
 
@@ -105,3 +105,12 @@ python tests/test_engine.py
 - Rahu is the **Mean Node**; Ketu is exactly opposite.
 - This tool is for education and self-reflection, in the spirit of Jyotish
   as a lamp for insight — not deterministic fate.
+
+## Licence
+
+Copyright (C) 2026 ZINGYRAJEEV
+
+This program is free software under the GNU Affero General Public License,
+version 3 or (at your option) any later version. It comes with no warranty.
+See [LICENSE](LICENSE). It uses the Swiss Ephemeris, which is used here under
+its AGPL option.

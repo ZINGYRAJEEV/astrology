@@ -48,4 +48,8 @@ pg = st.navigation({
 }, expanded=True)
 apply_theme()
 render_sidebar_chip()
+st.sidebar.caption(
+    "Free software under the AGPL-3.0 · "
+    "[Source code](https://github.com/ZINGYRAJEEV/astrology)"
+)
 pg.run()

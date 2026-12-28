@@ -8,7 +8,7 @@ android {
 
     defaultConfig {
         applicationId "io.github.zingyrajeev.jyotishdarshan"
-        minSdk 23
+        minSdk 24
         targetSdk 36
         // Play needs a higher code for every upload; the CI run number does that.
         versionCode((System.getenv("VERSION_CODE") ?: "1") as Integer)

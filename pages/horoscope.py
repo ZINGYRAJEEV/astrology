@@ -156,7 +156,7 @@ if chart is None:
     st.markdown(
         """
         <div style="padding:24px 0 4px 0">
-          <div class="eyebrow">Jyotish &middot; Vedic astrology, calculated offline</div>
+          <div class="eyebrow">Jyotish &middot; Vedic astrology</div>
           <h1 class="hero-title" style="margin-top:8px">Your birth chart, explained in plain words</h1>
           <div class="hero-sub">
             Enter your birth details to get a sidereal (Lahiri) chart, a readable report,
@@ -179,21 +179,13 @@ if chart is None:
             render_birth_form("landing")
     st.write("")
     c1, c2, c3 = st.columns(3)
-    c1.markdown(
-        "<div class='feature'><div class='num'>I</div><h4>Construction</h4>"
-        "<span class='subtle'>Birth data, Lahiri sidereal positions, the Lagna, "
-        "South/North Indian chart styles, and your focus.</span></div>",
-        unsafe_allow_html=True)
-    c2.markdown(
-        "<div class='feature'><div class='num'>II</div><h4>Evaluation</h4>"
-        "<span class='subtle'>Planetary dignity & strength, house-by-house judging, "
-        "Graha Drishti aspects, and repeating-pattern detection.</span></div>",
-        unsafe_allow_html=True)
-    c3.markdown(
-        "<div class='feature'><div class='num'>III</div><h4>Synthesis</h4>"
-        "<span class='subtle'>A written reading, Vimshottari Dasha timing, and "
-        "'Do No Harm' remedies with a downloadable report.</span></div>",
-        unsafe_allow_html=True)
+    for col, title, text in (
+        (c1, "Free", "Every reading and report, with no ads."),
+        (c2, "No sign-up", "Enter your birth details and read. No account needed."),
+        (c3, "See why", "The chart facts behind your reading are in the Why tab."),
+    ):
+        col.markdown(f"<div class='feature'><h4>{title}</h4><span class='subtle'>{text}</span></div>",
+                     unsafe_allow_html=True)
     st.stop()
 
 
@@ -231,7 +223,7 @@ intent = st.selectbox(
     index=len(INTENT_HOUSES) - 1,
     help="Shapes which life areas the reading emphasises.",
 )
-st.caption("Start with the **Summary** tab for the one-page picture, then **1 Your Report** for the full reading. Other tabs are for detail: Chart, Evaluation, Remedies, Timing.")
+st.caption("**Your reading** is the answer in plain words. **Why** shows the chart facts behind it. **Details** has the chart, remedies and timing.")
 
 
 def _tab_banner(step: str, title: str, purpose: str) -> None:
@@ -239,26 +231,21 @@ def _tab_banner(step: str, title: str, purpose: str) -> None:
     st.markdown(f"**{title}** \u2014 {purpose}", unsafe_allow_html=True)
 
 
-tab_summary, tab_pred, tab0, tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "\U0001f4cb Summary",
-    "1 \U0001f52e Your Report",
-    "2 \U0001f4d6 Focus reading",
-    "3 Chart",
-    "4 Evaluation",
-    "5 Remedies & download",
-    "6 Timing & Transits",
-    "7 \U0001fab7 Witness",
-])
+tab_reading, tab2, tab_details = st.tabs(["\U0001f4cb Your reading", "\U0001f50d Why", "\U0001f9e9 Details"])
+with tab_reading:
+    tab_summary, tab_pred, tab0 = st.tabs(["Summary", "Full report", "Short answer"])
+with tab_details:
+    tab1, tab3, tab4, tab5 = st.tabs(["Chart", "Remedies & download", "Timing", "Witness"])
 
 # ===========================================================================
 # 1. YOUR REPORT - guided full prediction (primary reading path)
 # ===========================================================================
 with tab_pred:
     _tab_banner(
-        "Tab 1 · Start here",
-        "Your Report",
+        "Full report",
+        "Full report",
         "Guided, numbered reading in plain words — spiderweb, life areas, nature, "
-        "timing map, and download. Best first stop for most readers.",
+        "timing map, and download.",
     )
     pred = generate_prediction(chart, intent)
     from astro.notify import notify_scan_complete, prediction_alert_snippet
@@ -268,7 +255,7 @@ with tab_pred:
         "prediction",
         pred.get("name") or _b.name or "Native",
         prediction_alert_snippet(pred),
-        "Open Horoscope & Reading → Your Report for the full guided reading.",
+        "Open Horoscope & Reading → Your reading → Full report.",
         once_key=_once,
     )
     if _ok:
@@ -279,9 +266,8 @@ with tab_pred:
         show_journey=False,
         download_label="Download full prediction (Markdown)",
         footer_caption=(
-            "Next: Tab 2 Focus reading for a short topic view · "
-            "Tab 5 for remedies · Tab 6 for dasha tables · "
-            "sidebar Timing Summary for a full-screen graph."
+            "For the chart facts behind this, open the Why tab. "
+            "Remedies and timing tables are under Details."
         ),
     )
 
@@ -298,8 +284,8 @@ with tab_summary:
 # ===========================================================================
 with tab0:
     _tab_banner(
-        "Tab 2 · Short answer",
-        "Focus reading",
+        "Short answer",
+        "Short answer",
         f"A compact plain-language view for your selected focus: "
         f"<b>{intent}</b>. No technical jargon.",
     )
@@ -363,8 +349,7 @@ with tab0:
     )
 
     st.caption(
-        "Want the full guided report? Open Tab 1 · Your Report. "
-        "Chart detail → Tab 3 · Evaluation → Tab 4 · Remedies → Tab 5."
+        "Want more? Open Full report, or the Why tab for the chart facts."
     )
 
 # ===========================================================================
@@ -372,7 +357,7 @@ with tab0:
 # ===========================================================================
 with tab1:
     _tab_banner(
-        "Tab 3 · See the kundli",
+        "Chart",
         "Chart",
         "Visual birth chart (South/North Indian, D-1 or D-9) and the planet table.",
     )
@@ -415,17 +400,17 @@ with tab1:
             f"<b>Navamsha Lagna:</b> {chart.navamsha_lagna_sign}</div>",
             unsafe_allow_html=True,
         )
-    st.caption("Next: Tab 4 · Evaluation for strengths, Ashtakavarga, and house verdicts.")
+    st.caption("The Why tab has strengths, Ashtakavarga and house verdicts.")
 
 # ===========================================================================
 # 4. EVALUATION - strengths, houses, patterns
 # ===========================================================================
 with tab2:
     _tab_banner(
-        "Tab 4 · Technical depth",
-        "Evaluation",
+        "Why",
+        "Why your reading says this",
         "How strong each planet is, Ashtakavarga opportunity scores, "
-        "house-by-house verdicts, and repeating patterns. Optional for advanced readers.",
+        "house-by-house verdicts, and repeating patterns. These are what the reading is built from.",
     )
     strengths = all_strengths(chart)
     foundation = chart_foundation_score(chart)
@@ -521,14 +506,14 @@ with tab2:
             f"({p['count']} agreeing indicators): {p['detail']}</div>",
             unsafe_allow_html=True,
         )
-    st.caption("Next: Tab 5 · Remedies & download for written advice and Upaye.")
+    st.caption("Written advice and remedies are under Details.")
 
 # ===========================================================================
 # 5. SYNTHESIS & REMEDIES
 # ===========================================================================
 with tab3:
     _tab_banner(
-        "Tab 5 · Advice & remedies",
+        "Remedies",
         "Synthesis & remedies",
         "Written synthesis for your focus, then remedial measures (Upaye) under "
         "the Do No Harm rule. Download Markdown / PDF here.",
@@ -591,14 +576,14 @@ with tab3:
 
     with st.expander("Preview full technical report"):
         st.markdown(md)
-    st.caption("Next: Tab 6 · Timing & Transits for Mahadasha / Antardasha periods.")
+    st.caption("Mahadasha and Antardasha periods are in the Timing tab.")
 
 # ===========================================================================
 # 6. TIMING & TRANSITS
 # ===========================================================================
 with tab4:
     _tab_banner(
-        "Tab 6 · When things unfold",
+        "Timing",
         "Timing & Transits",
         "Vimshottari Mahadasha / Antardasha timeline, impact graph, Sade Sati, "
         "and short phase notes. For a full-screen view, also open Timing Summary in the sidebar.",
@@ -679,14 +664,14 @@ with tab4:
             f"Not currently in Sade Sati. Saturn transits {ss['saturn_sign']}; "
             f"natal Moon in {ss['moon_sign']}."
         )
-    st.caption("Optional close: Tab 7 · Witness — a contemplative Advaita reading of the same chart.")
+    st.caption("The Witness tab is a contemplative Advaita reading of the same chart.")
 
 # ===========================================================================
 # 7. WITNESS
 # ===========================================================================
 with tab5:
     _tab_banner(
-        "Tab 7 · Contemplative close",
+        "Witness",
         "Witness",
         "Jyotish meets the Ashtavakra Gita — each planet as actor in Maya, "
         "and the same placement from the Witness (Drashta).",

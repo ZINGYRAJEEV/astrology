@@ -41,7 +41,7 @@ st.markdown("### What triggers an alert")
 st.markdown(
     """
 - **Timing Summary** — after the timing map is built (once per chart / date / horizon in a session)
-- **Horoscope & Reading → Your Report** — after the prediction is generated (once per chart / intent)
+- **Horoscope & Reading → Full report** — after the prediction is generated (once per chart / intent)
 - **Life Prediction** — after you click **Generate Prediction**
 """
 )

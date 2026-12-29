@@ -163,7 +163,7 @@ if prat:
 st.markdown("### Visual timing map (impact by life area)")
 st.caption(
     "Antardasha bars + good/mixed/challenged impact lines. "
-    "Open **Timing Summary** in the sidebar for a dedicated full-screen view."
+    "Open **Timing Summary** under More tools for a dedicated full-screen view."
 )
 render_timing_viz(build_timing_summary(chart, when=when, horizon_years=6), height=780)
 

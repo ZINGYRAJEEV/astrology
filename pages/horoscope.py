@@ -108,8 +108,9 @@ def render_birth_form(key_prefix: str = "main") -> None:
     else:
         tz_off = tz_manual if tz_manual is not None else geo.IST_OFFSET_HOURS
 
-    st.caption(f"Time zone used for this birth: **{geo.format_tz_label(tz_off)}** "
-               f"at {place_label or 'the selected place'}. Check it matches where you were born, not where you live now.")
+    if place_ready(key_prefix):
+        st.caption(f"Time zone used for this birth: **{geo.format_tz_label(tz_off)}** "
+                   f"at {place_label or 'the selected place'}. Check it matches where you were born, not where you live now.")
     st.caption("For reflection and learning. Charts you save are visible only to you and are cleared when your session ends.")
     if st.button("Calculate Chart", type="primary", use_container_width=True,
                  key=f"{key_prefix}_calc", disabled=not place_ready(key_prefix)):

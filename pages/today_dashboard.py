@@ -43,21 +43,6 @@ st.caption(
 _CHIP = {"Auspicious": "chip-ok", "Workable": "chip-mix", "Avoid": "chip-bad"}
 
 
-def _location(default_place: str):
-    mode = st.radio("Today's location", ["Pick a city", "Manual lat/long"],
-                    horizontal=True, key="td_place_mode")
-    if mode == "Pick a city":
-        idx = geo.PLACE_NAMES.index(default_place) if default_place in geo.PLACE_NAMES else 0
-        city = st.selectbox("Where are you today?", geo.PLACE_NAMES, index=idx, key="td_city")
-        info = geo.resolve_place(city)
-        return info.latitude, info.longitude, info.name, info.timezone, None
-    lat = st.number_input("Latitude", value=30.0869, format="%.4f", key="td_lat")
-    lon = st.number_input("Longitude", value=78.2676, format="%.4f", key="td_lon")
-    tz_manual = st.number_input(geo.TZ_INPUT_LABEL, value=5.5, step=0.25, format="%.2f",
-                                key="td_tz")
-    return lat, lon, f"{lat:.3f},{lon:.3f}", None, tz_manual
-
-
 # ---------------------------------------------------------------------------
 # Whose day? — saved chart or manual birth entry
 # ---------------------------------------------------------------------------
@@ -108,7 +93,11 @@ with d1:
                            key="td_target")
 with d2:
     default_place = birth.place if (birth and birth.place in geo.PLACE_NAMES) else geo.default_city(browser_tz())
-    lat, lon, place, tz_name, tz_manual = _location(default_place)
+    from astro.location_ui import render_location_picker
+    lat, lon, place, tz_name, tz_manual = render_location_picker(
+        "td_loc", place_label="Place", mode_label="Today's location",
+        default_city=default_place, at_dt=datetime.combine(target, time(12, 0)),
+    )
 
 if st.button("Show my day", type="primary", use_container_width=True,
                  disabled=choice == "Enter birth details" and not place_ready("td_b")):

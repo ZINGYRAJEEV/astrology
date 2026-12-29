@@ -40,3 +40,16 @@ def test_calculate_waits_for_a_birth_place():
     at.text_input(key="landing_q").input("Leicester").run()
     assert not next(b for b in at.button if b.label == "Calculate Chart").disabled
     assert not at.exception
+
+
+@pytest.mark.parametrize("page, prefix, button", [
+    ("pages/today_dashboard.py", "td_loc", "Show my day"),
+    ("pages/muhurta_finder.py", "mh_loc", "Find Muhurta"),
+])
+def test_day_screens_can_search_any_town(page, prefix, button):
+    at = AppTest.from_file(APP, default_timeout=90).run()
+    at.switch_page(page).run()
+    at.text_input(key=f"{prefix}_q").input("Berlin").run()
+    assert "Berlin" in at.selectbox(key=f"{prefix}_pick").options[0]
+    next(b for b in at.button if button in b.label).click().run()
+    assert not at.exception

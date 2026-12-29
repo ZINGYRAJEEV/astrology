@@ -168,7 +168,8 @@ def _picker(
             off = geo.tz_offset_hours(tz_name, at_dt)
         except Exception:
             off = geo.tz_offset_hours(tz_name, clock.user_now())
-        st.caption(geo.format_place_tz_caption(label, tz_name, off))
+        if place_ready(key_prefix):
+            st.caption(geo.format_place_tz_caption(label, tz_name, off))
         return float(lat), float(lon), label, tz_name, None
 
     if mode == "Pick a city":

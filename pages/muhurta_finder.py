@@ -37,20 +37,11 @@ st.caption(
 _CHIP = {"Auspicious": "chip-ok", "Workable": "chip-mix", "Avoid": "chip-bad"}
 
 
-def _location():
-    mode = st.radio("Location", ["Pick a city", "Manual lat/long"], horizontal=True,
-                    key="mh_place_mode")
-    if mode == "Pick a city":
-        idx = geo.PLACE_NAMES.index(geo.default_city(browser_tz()))
-        city = st.selectbox("Place", geo.PLACE_NAMES, index=idx, key="mh_city")
-        info = geo.resolve_place(city)
-        return info.latitude, info.longitude, info.name, info.timezone, None
-    lat = st.number_input("Latitude", value=30.0869, format="%.4f", key="mh_lat")
-    lon = st.number_input("Longitude", value=78.2676, format="%.4f", key="mh_lon")
-    tz_manual = st.number_input(geo.TZ_INPUT_LABEL, value=5.5, step=0.25, format="%.2f",
-                                key="mh_tz")
-    return lat, lon, f"{lat:.3f},{lon:.3f}", None, tz_manual
-
+# Outside the form, so search results update as soon as a town is typed.
+from astro.location_ui import render_location_picker
+lat, lon, place, tz_name, tz_manual = render_location_picker(
+    "mh_loc", place_label="Place", mode_label="Location",
+)
 
 with st.form("muhurta_form"):
     c1, c2 = st.columns(2)
@@ -62,8 +53,6 @@ with st.form("muhurta_form"):
         start = st.date_input("Search from", value=user_today(),
                               min_value=date(1900, 1, 1), max_value=date(2100, 12, 31))
         num_days = st.slider("Number of days to scan", 1, 60, 14)
-    with c2:
-        lat, lon, place, tz_name, tz_manual = _location()
 
     st.markdown("#### Personalise (optional)")
     st.caption("Add your birth star & Moon sign to include Tarabala (60) and Chandrabala (100) "

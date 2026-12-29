@@ -49,6 +49,8 @@ def test_calculate_waits_for_a_birth_place():
 def test_day_screens_can_search_any_town(page, prefix, button):
     at = AppTest.from_file(APP, default_timeout=90).run()
     at.switch_page(page).run()
+    if prefix == "td_loc":  # Today also needs a birth place before it can run
+        at.text_input(key="td_b_q").input("Delhi").run()
     at.text_input(key=f"{prefix}_q").input("Berlin").run()
     assert "Berlin" in at.selectbox(key=f"{prefix}_pick").options[0]
     next(b for b in at.button if button in b.label).click().run()

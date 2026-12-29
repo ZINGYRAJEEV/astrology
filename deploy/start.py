@@ -4,7 +4,8 @@ Settings come from environment variables, so none of them sit in the repo:
 
   PORT                 port to listen on (the host sets this)
   CONTACT_EMAIL        shown in the privacy policy
-  ANDROID_CERT_SHA256  signing certificate fingerprint(s), comma separated
+  ANDROID_CERT_SHA256  extra signing fingerprint(s), comma separated, such as
+                       the one Play App Signing uses
 """
 
 import html
@@ -16,6 +17,9 @@ import sys
 from pathlib import Path
 
 PACKAGE = "io.github.zingyrajeev.jyotishdarshan"
+# Our upload key. Fingerprints are public: the site serves them to anyone.
+UPLOAD_CERT = ("DE:83:63:D5:77:5A:73:2A:97:7E:6D:B3:CF:2B:31:86:"
+               "05:24:1A:31:1D:84:A7:93:92:D5:E5:F5:D0:18:E4:3F")
 DEPLOY = Path(__file__).resolve().parent
 
 
@@ -24,7 +28,8 @@ def build(out: Path, env) -> Path:
     www = out / "www"
     shutil.copytree(DEPLOY / "www", www, dirs_exist_ok=True)
 
-    prints = [p.strip().upper() for p in env.get("ANDROID_CERT_SHA256", "").split(",") if p.strip()]
+    extra = [p.strip().upper() for p in env.get("ANDROID_CERT_SHA256", "").split(",") if p.strip()]
+    prints = list(dict.fromkeys([UPLOAD_CERT, *extra]))  # no repeats
     links = [{
         "relation": ["delegate_permission/common.handle_all_urls"],
         "target": {
@@ -32,7 +37,7 @@ def build(out: Path, env) -> Path:
             "package_name": PACKAGE,
             "sha256_cert_fingerprints": prints,
         },
-    }] if prints else []
+    }]
     (www / ".well-known").mkdir(exist_ok=True)
     (www / ".well-known" / "assetlinks.json").write_text(json.dumps(links, indent=2), encoding="utf-8")
 

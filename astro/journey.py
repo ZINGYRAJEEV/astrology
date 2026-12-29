@@ -18,6 +18,8 @@ from datetime import datetime
 from html import escape as _e
 from typing import Dict, Iterable, List, Optional
 
+from . import palette
+
 from . import reference as ref
 
 ALL_PANELS = (1, 2, 3, 4, 5, 6, 7, 8)
@@ -404,7 +406,7 @@ def journey_html(j: Dict, panels: Iterable[int] = ALL_PANELS, cols: int = 2, hea
 # CSS (dark for the app, light for the downloadable page)
 # --------------------------------------------------------------------------
 _CSS_BASE = """
-.jy{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);line-height:1.45}
+.jy{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);line-height:1.45}
 .jy *{box-sizing:border-box}
 .jy h2{margin:0;font-size:1.55rem;color:var(--ink)} .jy h3{margin:0;font-size:1.15rem;color:var(--head)}
 .jy h4{margin:14px 0 8px;font-size:.95rem;color:var(--ink)} .jy h4 small{color:var(--muted);font-weight:400}
@@ -467,22 +469,23 @@ _CSS_BASE = """
 @media print{.jy-panel{break-inside:avoid}}
 """
 
-_DARK_VARS = """.jy{--ink:#f1f5f9;--head:#e4defe;--muted:#a3b0c6;--card:#121826;--soft:#1a2236;--border:#263149;--track:#263149;
---accent:#a78bfa;--accent-ink:#0b0f19;--note:rgba(167,139,250,.12);
---good:#6fcf97;--good-bg:rgba(111,207,151,.12);--good-bd:rgba(111,207,151,.35);
---warn:#f2c94c;--warn-bg:rgba(242,201,76,.12);--warn-bd:rgba(242,201,76,.35);
---bad:#ff8a8a;--bad-bg:rgba(239,107,107,.12);--bad-bd:rgba(239,107,107,.35);
---blue-bg:rgba(96,165,250,.12);--blue-bd:rgba(96,165,250,.35)}"""
-_LIGHT_VARS = """.jy{--ink:#1f2540;--head:#2b3a8c;--muted:#5d6682;--card:#fffdf6;--soft:#ffffff;--border:#e6dfc9;--track:#e8e2cf;
---accent:#4a5bd0;--accent-ink:#fff;--note:#fff4d6;
---good:#1f7a43;--good-bg:#e3f5e8;--good-bd:#b6e0c2;
---warn:#8a6100;--warn-bg:#fff1cc;--warn-bd:#f0d48a;
---bad:#b03030;--bad-bg:#fde4e4;--bad-bd:#f3b9b9;
---blue-bg:#e4ecff;--blue-bd:#bccdf5}"""
+def _vars(c: Dict) -> str:
+    def tint(key: str, opacity: float = 0.12) -> str:
+        return palette.alpha(c[key], opacity)
+
+    return (
+        f".jy{{--ink:{c['ink']};--head:{c['primary-soft']};--muted:{c['muted']};"
+        f"--card:{c['surface']};--soft:{c['surface-2']};--border:{c['border']};--track:{c['border']};"
+        f"--accent:{c['primary']};--accent-ink:{c['on-primary']};--note:{tint('primary')};"
+        f"--good:{c['green']};--good-bg:{tint('green')};--good-bd:{tint('green', 0.35)};"
+        f"--warn:{c['amber']};--warn-bg:{tint('amber')};--warn-bd:{tint('amber', 0.35)};"
+        f"--bad:{c['red']};--bad-bg:{tint('red')};--bad-bd:{tint('red', 0.35)};"
+        f"--blue-bg:{tint('blue')};--blue-bd:{tint('blue', 0.35)}}}"
+    )
 
 
 def css(theme: str = "dark") -> str:
-    return f"<style>{_DARK_VARS if theme == 'dark' else _LIGHT_VARS}{_CSS_BASE}</style>"
+    return f"<style>{_vars(palette.DARK if theme == 'dark' else palette.LIGHT)}{_CSS_BASE}</style>"
 
 
 def standalone_html(j: Dict) -> str:
@@ -491,9 +494,9 @@ def standalone_html(j: Dict) -> str:
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<title>{_e(j["name"])} — Your Life Journey</title>{css("light")}'
-        '<style>body{margin:0;padding:18px;background:#f6f1e1}.jy{max-width:1500px;margin:0 auto}</style>'
+        '<style>body{margin:0;padding:18px;background:#f5fbf6}.jy{max-width:1500px;margin:0 auto}</style>'
         f'</head><body>{journey_html(j, ALL_PANELS, cols=4)}'
-        '<p style="text-align:center;color:#5d6682;font:12px system-ui;margin-top:14px">'
+        '<p style="text-align:center;color:#47574f;font:12px system-ui;margin-top:14px">'
         'Jyotish Darshan · for insight and self-reflection, not deterministic fate.</p></body></html>')
 
 
@@ -510,7 +513,7 @@ def render_journey(pred: Dict, panels: Optional[Iterable[int]] = None, *, header
     j = build_journey(pred)
 
     def _draw() -> None:
-        st.html(css("dark") + journey_html(j, tuple(panels or ALL_PANELS), cols=2, header=header))
+        st.html(css(palette.mode()) + journey_html(j, tuple(panels or ALL_PANELS), cols=2, header=header))
         if download:
             st.download_button(
                 "Download this one-page summary (HTML — open, print or save as PDF)",

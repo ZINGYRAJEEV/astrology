@@ -19,9 +19,9 @@ st.set_page_config(page_title="Yoga Detector", page_icon="\U0001f9ff", layout="w
 st.markdown(
     """
     <style>
-      .benefic {border-left:4px solid #6fcf97;}
-      .malefic {border-left:4px solid #ef6b6b;}
-      .mixed {border-left:4px solid #f2c94c;}
+      .benefic {border-left:4px solid var(--green);}
+      .malefic {border-left:4px solid var(--red);}
+      .mixed {border-left:4px solid var(--amber);}
     </style>
     """,
     unsafe_allow_html=True,
@@ -116,7 +116,7 @@ for cat, items in by_cat.items():
     for y in items:
         st.markdown(
             f"<div class='pcard {y['tone']}'>"
-            f"<b style='color:#e4defe;font-size:16px'>{y['name']}</b>"
+            f"<b style='color:var(--primary-soft);font-size:16px'>{y['name']}</b>"
             f"<div style='margin-top:4px'>{y['detail']}</div></div>",
             unsafe_allow_html=True,
         )

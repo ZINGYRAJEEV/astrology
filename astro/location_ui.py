@@ -8,7 +8,7 @@ from typing import Optional, Tuple
 import streamlit as st
 import streamlit.components.v1 as components
 
-from . import clock, geo
+from . import clock, geo, palette
 
 
 def _ingest_geo_query(key_prefix: str) -> None:
@@ -42,15 +42,16 @@ def _ingest_geo_query(key_prefix: str) -> None:
 
 def _geolocation_button(key_prefix: str) -> None:
     """HTML5 geolocation → reloads parent with geo_* query params."""
+    c = palette.colors()
     components.html(
         f"""
         <div style="font-family:system-ui,sans-serif;margin:0;padding:0;">
           <button id="geoBtn" style="
-            background:rgba(167,139,250,0.18);color:#e4defe;border:1px solid rgba(167,139,250,0.45);
+            background:{palette.alpha(c["primary"], 0.14)};color:{c["primary-soft"]};border:1px solid {c["primary"]};
             border-radius:10px;padding:8px 14px;cursor:pointer;font-size:13px;font-weight:600;">
             Detect my location
           </button>
-          <span id="geoMsg" style="color:#9aa3b8;font-size:12px;margin-left:10px;"></span>
+          <span id="geoMsg" style="color:{c["muted"]};font-size:12px;margin-left:10px;"></span>
         </div>
         <script>
         const btn = document.getElementById('geoBtn');

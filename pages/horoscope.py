@@ -30,7 +30,7 @@ from astro.interpret import (
     recommend_remedies, synthesize, plain_language_reading, INTENT_HOUSES,
 )
 from astro.ashtakavarga import compute_sav
-from astro import wisdom
+from astro import palette, wisdom
 from astro.report import build_markdown, build_pdf
 from astro.prediction import generate_prediction
 from astro.prediction_ui import render_prediction_results
@@ -45,11 +45,7 @@ st.set_page_config(page_title="Horoscope & Reading", page_icon="\u2728", layout=
 st.markdown(
     """
     <style>
-      600;700&family=Inter:wght@300;400;500;600;700&display=swap');
 
-      :root {--gold:#a78bfa; --gold-soft:#e4defe; --ink:#e8ebf2; --muted:#9aa3b8;
-        --bg0:#070912; --bg1:#0c1020; --panel:rgba(28,33,54,0.55);
-        --border:rgba(167,139,250,0.14); --green:#6fcf97; --red:#ef6b6b; --amber:#f2c94c;}
       [data-baseweb="input"], [data-baseweb="select"] > div, .stDateInput input, .stTimeInput input {border-radius: 10px !important;}
     </style>
     """,
@@ -246,9 +242,9 @@ st.markdown(
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <span class="pill">Lagna: <b style="color:#e4defe">{chart.lagna_sign}</b></span>
-        <span class="pill">Moon: <b style="color:#e4defe">{moon.sign}</b></span>
-        <span class="pill">Nakshatra: <b style="color:#e4defe">{moon.nakshatra}</b></span>
+        <span class="pill">Lagna: <b style="color:var(--primary-soft)">{chart.lagna_sign}</b></span>
+        <span class="pill">Moon: <b style="color:var(--primary-soft)">{moon.sign}</b></span>
+        <span class="pill">Nakshatra: <b style="color:var(--primary-soft)">{moon.nakshatra}</b></span>
       </div>
     </div>
     """,
@@ -332,15 +328,15 @@ with tab0:
 
     st.markdown(
         f"""
-        <div class="card" style="border-color:rgba(167,139,250,0.35)">
+        <div class="card" style="border-color:color-mix(in srgb, var(--primary) 35%, transparent)">
           <div class="subtle" style="letter-spacing:3px;text-transform:uppercase">
             Reading focus &middot; {reading['title']}
           </div>
-          <div style="font-family:'Cormorant Garamond',serif;font-size:26px;
-               color:#e4defe;line-height:1.3;margin-top:6px">
+          <div style="font-family:var(--serif);font-size:26px;
+               color:var(--primary-soft);line-height:1.3;margin-top:6px">
             {reading.get('headline', '')}
           </div>
-          <div style="margin-top:10px;color:#d9ccff;font-size:15px;line-height:1.5">
+          <div style="margin-top:10px;color:var(--primary-soft);font-size:15px;line-height:1.5">
             {reading.get('headline_extra', '')}
           </div>
         </div>
@@ -358,21 +354,21 @@ with tab0:
     st.markdown("#### What your chart says about this focus")
     for a in reading["key_areas"]:
         chip = {
-            "Supported": ("#6fcf97", "Favourable"),
-            "Mixed": ("#f2c94c", "Mixed"),
-            "Challenged": ("#ef6b6b", "Needs effort"),
+            "Supported": ("var(--green)", "Favourable"),
+            "Mixed": ("var(--amber)", "Mixed"),
+            "Challenged": ("var(--red)", "Needs effort"),
         }[a["verdict"]]
         st.markdown(
             f"""
             <div class="card">
               <div style="display:flex;justify-content:space-between;align-items:center">
-                <b style="font-size:17px;color:#fff">{a['title']}</b>
-                <span class="pill" style="background:{chip[0]};color:#0b0e1a;border:none">
+                <b style="font-size:17px;color:var(--ink-strong)">{a['title']}</b>
+                <span class="pill" style="background:{chip[0]};color:var(--on-status);border:none">
                   {chip[1]}</span>
               </div>
               <div class="subtle" style="margin:6px 0 8px 0">{a['meaning']}</div>
               <div>{a['explanation']}</div>
-              <div style="margin-top:8px;color:#e4defe">&#10148; {a['advice']}</div>
+              <div style="margin-top:8px;color:var(--primary-soft)">&#10148; {a['advice']}</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -506,7 +502,7 @@ with tab2:
             {"Bindus": [sav["per_house"][h]["points"] for h in range(1, 13)]},
             index=[f"H{h}" for h in range(1, 13)],
         )
-        st.bar_chart(chart_df, height=240, color="#a78bfa")
+        st.bar_chart(chart_df, height=240, color=palette.colors()["primary"])
     with cc2:
         st.dataframe(sav_rows, hide_index=True, use_container_width=True, height=240)
 
@@ -572,10 +568,10 @@ with tab3:
         st.success("Functional benefics are reasonably strong; no urgent remedies indicated.")
     for rec in remedies:
         badge = "Strengthen" if rec["strengthen"] else "Pacify only"
-        color = "#6fcf97" if rec["strengthen"] else "#f2c94c"
+        color = "var(--green)" if rec["strengthen"] else "var(--amber)"
         st.markdown(
             f"<div class='card'><b>{rec['planet']}</b> "
-            f"<span class='pill' style='background:{color};color:#0e1117'>{badge}</span><br>"
+            f"<span class='pill' style='background:{color};color:var(--on-status)'>{badge}</span><br>"
             f"<span class='subtle'>{rec['rationale']}</span><br>"
             f"\U0001f48e Gemstone: {rec['gemstone']}<br>"
             f"\U0001f549\ufe0f Mantra: {rec['mantra']}<br>"
@@ -718,12 +714,12 @@ with tab5:
     wr = wisdom.witness_reading(chart)
     st.markdown(
         f"""
-        <div class="card" style="border-color:rgba(184,155,255,0.4)">
+        <div class="card" style="border-color:color-mix(in srgb, var(--primary) 40%, transparent)">
           <div class="subtle" style="letter-spacing:3px;text-transform:uppercase">
             The Witness &middot; Drashta
           </div>
-          <div style="font-family:'Cormorant Garamond',serif;font-size:22px;
-               color:#d9ccff;line-height:1.4;margin-top:6px">{wr['intro']}</div>
+          <div style="font-family:var(--serif);font-size:22px;
+               color:var(--primary-soft);line-height:1.4;margin-top:6px">{wr['intro']}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -742,12 +738,12 @@ with tab5:
             st.markdown(
                 f"""
                 <div class="card" style="min-height:200px">
-                  <b style="color:#e4defe;font-size:16px">{nm}
+                  <b style="color:var(--primary-soft);font-size:16px">{nm}
                     <span class="subtle">({ref.PLANET_SANSKRIT[nm]})</span></b>
                   <div class="subtle" style="margin:6px 0">{w['metaphysical']}</div>
                   <div><b>Dream:</b> {w['dream']}</div>
                   <div style="margin-top:4px"><b>Witness:</b> {w['witness']}</div>
-                  <div style="margin-top:8px;color:#b89bff;font-style:italic">
+                  <div style="margin-top:8px;color:var(--primary);font-style:italic">
                     &ldquo;{w['verse']}&rdquo;</div>
                 </div>
                 """,
@@ -757,15 +753,15 @@ with tab5:
     st.markdown("#### The journey from Aries to Pisces")
     for stage, desc in wr["journey"]:
         st.markdown(
-            f"<div class='card'><b style='color:#e4defe'>{stage}</b><br>{desc}</div>",
+            f"<div class='card'><b style='color:var(--primary-soft)'>{stage}</b><br>{desc}</div>",
             unsafe_allow_html=True,
         )
 
     st.markdown(
         f"""
         <div style="text-align:center;margin:30px 0 10px 0">
-          <div style="font-family:'Cormorant Garamond',serif;font-size:30px;
-               background:linear-gradient(120deg,#fff,#b89bff);
+          <div style="font-family:var(--serif);font-size:30px;
+               background:linear-gradient(120deg,var(--ink-strong),var(--primary));
                -webkit-background-clip:text;-webkit-text-fill-color:transparent">
             {wr['closing']}
           </div>

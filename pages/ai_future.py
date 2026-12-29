@@ -103,7 +103,7 @@ if "ai_themes_result" not in st.session_state:
     st.stop()
 
 res = st.session_state["ai_themes_result"]
-color = {"Favourable": "#6fcf97", "Mixed": "#f2c94c", "Unfavourable": "#eb5757"}[res["verdict"]]
+color = {"Favourable": "var(--green)", "Mixed": "var(--amber)", "Unfavourable": "var(--red)"}[res["verdict"]]
 
 if res.get("question_text"):
     st.markdown(f"> **Q:** {res['question_text']}")
@@ -111,8 +111,8 @@ if res.get("question_text"):
 st.markdown(
     f"<div class='pcard'>"
     f"<span class='verdict' style='color:{color}'>{res['verdict']}</span> "
-    f"&nbsp; <span style='color:#9aa4bf'>({res['score']}% favourable)</span><br>"
-    f"<span style='color:#9aa4bf'>{res['question_type']} · {res['asked_at']} · {res['place']}</span>"
+    f"&nbsp; <span style='color:var(--muted)'>({res['score']}% favourable)</span><br>"
+    f"<span style='color:var(--muted)'>{res['question_type']} · {res['asked_at']} · {res['place']}</span>"
     f"<div style='margin-top:8px'>{res['summary']}</div>"
     f"</div>",
     unsafe_allow_html=True,
@@ -122,7 +122,7 @@ st.progress(min(1.0, res["score"] / 100.0))
 st.markdown("### Mercury · Rahu · Saturn (AI significators)")
 for s in res.get("significators", []):
     st.markdown(
-        f"<div class='pcard'><b style='color:#e4defe'>{s['planet']}</b> — {s['role']}<br>"
+        f"<div class='pcard'><b style='color:var(--primary-soft)'>{s['planet']}</b> — {s['role']}<br>"
         f"{s['line']}</div>",
         unsafe_allow_html=True,
     )

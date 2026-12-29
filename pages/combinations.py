@@ -25,9 +25,9 @@ st.set_page_config(page_title="Planetary Combinations", page_icon="\U0001fa90", 
 st.markdown(
     """
     <style>
-      .merit {color:#6fcf97;}
-      .demerit {color:#eb5757;}
-      .tag {display:inline-block; background:rgba(167,139,250,0.16); color:#e4defe;
+      .merit {color:var(--green);}
+      .demerit {color:var(--red);}
+      .tag {display:inline-block; background:color-mix(in srgb, var(--primary) 16%, transparent); color:var(--primary-soft);
              border-radius:999px; padding:2px 10px; font-size:12px; margin-bottom:6px;}
     </style>
     """,
@@ -46,8 +46,8 @@ def _placement_card(planet: str, house: int, info: dict):
     st.markdown(
         f"<div class='pcard'>"
         f"<span class='tag'>{planet} in House {house} · {ref.HOUSE_NAME.get(house,'')}</span>"
-        f"<div class='subtle' style='color:#9aa4bf;font-size:12px;margin-bottom:6px'>{hs}</div>"
-        f"<b style='color:#e4defe'>Effect:</b> {info['effect']}<br>"
+        f"<div class='subtle' style='color:var(--muted);font-size:12px;margin-bottom:6px'>{hs}</div>"
+        f"<b style='color:var(--primary-soft)'>Effect:</b> {info['effect']}<br>"
         f"<b class='merit'>Merits:</b> {info['merits']}<br>"
         f"<b class='demerit'>Watch-outs:</b> {info['demerits']}"
         f"</div>",
@@ -59,9 +59,9 @@ def _conj_card(name: str, planets, significance: str, merits: str, demerits: str
                where: str = ""):
     body = (
         f"<span class='tag'>{name}{(' · ' + where) if where else ''}</span>"
-        f"<div style='margin-bottom:6px'><b style='color:#e4defe'>"
+        f"<div style='margin-bottom:6px'><b style='color:var(--primary-soft)'>"
         f"{' + '.join(planets)}</b></div>"
-        f"<b style='color:#e4defe'>Significance:</b> {significance}<br>"
+        f"<b style='color:var(--primary-soft)'>Significance:</b> {significance}<br>"
     )
     if merits:
         body += f"<b class='merit'>Merits:</b> {merits}<br>"
@@ -71,13 +71,13 @@ def _conj_card(name: str, planets, significance: str, merits: str, demerits: str
 
 
 def _lord_card(d: dict, extra: str = ""):
-    qcolour = ("#6fcf97" if d["quality"].startswith("favourable")
-               else "#eb5757" if d["quality"].startswith("challenging") else "#f2c94c")
+    qcolour = ("var(--green)" if d["quality"].startswith("favourable")
+               else "var(--red)" if d["quality"].startswith("challenging") else "var(--amber)")
     st.markdown(
         f"<div class='pcard'>"
         f"<span class='tag'>{d['effect']}{(' · ' + extra) if extra else ''}</span>"
-        f"<div><b style='color:#e4defe'>{d['from_matters'].capitalize()}</b> &rarr; "
-        f"<b style='color:#e4defe'>{d['to_matters']}</b> &nbsp;·&nbsp; "
+        f"<div><b style='color:var(--primary-soft)'>{d['from_matters'].capitalize()}</b> &rarr; "
+        f"<b style='color:var(--primary-soft)'>{d['to_matters']}</b> &nbsp;·&nbsp; "
         f"<b style='color:{qcolour}'>{d['quality']}</b></div>"
         f"<div style='margin-top:6px'>{d['meaning']}</div>"
         f"</div>",
@@ -238,12 +238,12 @@ with tab_chart:
         st.caption(f"Positivity balance: {bal['score']}% · ✅ {bal['good']} strengths · "
                    f"⚠️ {bal['caution']} cautions · • {bal['neutral']} to note")
         st.markdown(f"> {reading['nutshell']}")
-        tone_colour = {"good": "#6fcf97", "caution": "#eb5757", "neutral": "#f2c94c"}
+        tone_colour = {"good": "var(--green)", "caution": "var(--red)", "neutral": "var(--amber)"}
         tone_mark = {"good": "✅", "caution": "⚠️", "neutral": "•"}
         for block in reading["areas"]:
             st.markdown(f"**{block['area']}**")
             for ln in block["lines"]:
-                colour = tone_colour.get(ln["tone"], "#f2c94c")
+                colour = tone_colour.get(ln["tone"], "var(--amber)")
                 mark = tone_mark.get(ln["tone"], "•")
                 st.markdown(
                     f"<div style='margin:2px 0'><span style='color:{colour}'>{mark}</span> "
@@ -258,8 +258,8 @@ with tab_chart:
         st.markdown(f"#### {native} — planet placements (technical)")
         st.caption("Each placement is re-coloured by the planet's dignity (its sign strength).")
         for p in data["placements"]:
-            dstate = {"strengthened": "#6fcf97", "weakened": "#eb5757",
-                      "moderate": "#f2c94c"}.get(p["dignity_state"], "#f2c94c")
+            dstate = {"strengthened": "var(--green)", "weakened": "var(--red)",
+                      "moderate": "var(--amber)"}.get(p["dignity_state"], "var(--amber)")
             _placement_card(
                 p["planet"] + (" (retrograde)" if p["retrograde"] else ""),
                 p["house"],
@@ -269,8 +269,8 @@ with tab_chart:
             st.markdown(
                 f"<div style='margin:-8px 0 12px 4px;font-size:13px'>"
                 f"<span style='color:{dstate}'>↳ {p['dignity_note']}</span><br>"
-                f"<span style='color:#c9b8ff'>★ {p['nakshatra_note']}</span><br>"
-                f"<span style='color:#9aa4bf'>◎ {p['aspect_note']}</span></div>",
+                f"<span style='color:var(--primary-soft)'>★ {p['nakshatra_note']}</span><br>"
+                f"<span style='color:var(--muted)'>◎ {p['aspect_note']}</span></div>",
                 unsafe_allow_html=True,
             )
 

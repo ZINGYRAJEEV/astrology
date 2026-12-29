@@ -15,15 +15,15 @@ _VERDICT_CHIP = {
         "Auspicious": "chip-ok", "Strong": "chip-ok",
     },
     "horoscope": {
-        "Supported": "#6fcf97", "Mixed": "#f2c94c", "Challenged": "#ef6b6b",
-        "Auspicious": "#6fcf97",
+        "Supported": "var(--green)", "Mixed": "var(--amber)", "Challenged": "var(--red)",
+        "Auspicious": "var(--green)",
     },
 }
 
 
 def _chip_class(verdict: str, theme: str) -> str:
     if theme == "horoscope":
-        return _VERDICT_CHIP["horoscope"].get(verdict, "#f2c94c")
+        return _VERDICT_CHIP["horoscope"].get(verdict, "var(--amber)")
     return _VERDICT_CHIP["default"].get(verdict, "chip-mix")
 
 
@@ -31,10 +31,10 @@ def _wrap(theme: str, inner: str, *, border: str = "", muted: bool = False) -> s
     if theme == "horoscope":
         style = f"border-color:{border};" if border else ""
         if muted:
-            style += "font-size:13px;color:#9aa3b8;margin-top:8px;"
+            style += "font-size:13px;color:var(--muted);margin-top:8px;"
         return f"<div class='card' style='{style}'>{inner}</div>"
     cls = "pcard"
-    style = "font-size:13px;color:#9aa3b8;margin-top:8px;" if muted else ""
+    style = "font-size:13px;color:var(--muted);margin-top:8px;" if muted else ""
     return f"<div class='{cls}' style='{style}'>{inner}</div>"
 
 
@@ -44,11 +44,11 @@ def _step_heading(n: int, title: str, theme: str) -> None:
         st.markdown(
             f"<div style='margin:22px 0 10px 0;display:flex;align-items:center;gap:12px'>"
             f"<span style='display:inline-flex;align-items:center;justify-content:center;"
-            f"width:28px;height:28px;border-radius:999px;background:rgba(167,139,250,0.22);"
-            f"border:1px solid rgba(167,139,250,0.45);color:#e4defe;font-weight:700;"
+            f"width:28px;height:28px;border-radius:999px;background:color-mix(in srgb, var(--primary) 22%, transparent);"
+            f"border:1px solid color-mix(in srgb, var(--primary) 45%, transparent);color:var(--primary-soft);font-weight:700;"
             f"font-size:13px'>{n}</span>"
-            f"<span style='font-family:Cormorant Garamond,serif;font-size:26px;"
-            f"color:#a78bfa;font-weight:700'>{title}</span></div>",
+            f"<span style='font-family:var(--serif);font-size:26px;"
+            f"color:var(--primary);font-weight:700'>{title}</span></div>",
             unsafe_allow_html=True,
         )
     else:
@@ -64,9 +64,9 @@ def _render_life_block(lp: dict, theme: str) -> None:
         st.markdown(
             _wrap(
                 theme,
-                f"<span class='pill' style='background:{chip};color:#0b0e1a;border:none'>"
+                f"<span class='pill' style='background:{chip};color:var(--on-status);border:none'>"
                 f"{lp['verdict']}</span>"
-                f"<b style='font-size:17px;color:#fff;display:block;margin-top:8px'>{title}</b>"
+                f"<b style='font-size:17px;color:var(--ink-strong);display:block;margin-top:8px'>{title}</b>"
                 f"<div style='margin-top:8px;line-height:1.5'>{plain}</div>",
             ),
             unsafe_allow_html=True,
@@ -150,7 +150,7 @@ def _render_position_brief(pred: dict, theme: str) -> None:
         st.markdown("#### Summary")
         if theme == "horoscope":
             st.markdown(
-                _wrap(theme, brief["summary"], border="rgba(167,139,250,0.35)"),
+                _wrap(theme, brief["summary"], border="color-mix(in srgb, var(--primary) 35%, transparent)"),
                 unsafe_allow_html=True,
             )
         else:
@@ -170,9 +170,9 @@ def _render_nature_profile(pred: dict, theme: str) -> None:
         st.markdown(
             _wrap(
                 theme,
-                f"<b style='color:#e4defe'>Who you are</b>"
+                f"<b style='color:var(--primary-soft)'>Who you are</b>"
                 f"<div style='margin-top:8px;line-height:1.65'>{profile['portrait']}</div>",
-                border="rgba(167,139,250,0.35)",
+                border="color-mix(in srgb, var(--primary) 35%, transparent)",
             ),
             unsafe_allow_html=True,
         )
@@ -215,7 +215,7 @@ def _render_narrative(pred: dict, theme: str) -> None:
             st.markdown(
                 _wrap(
                     theme,
-                    f"<b style='font-size:16px;color:#e4defe'>{sub_heading}</b>"
+                    f"<b style='font-size:16px;color:var(--primary-soft)'>{sub_heading}</b>"
                     f"<div style='margin-top:8px;line-height:1.6'>{text}</div>",
                 ),
                 unsafe_allow_html=True,
@@ -241,9 +241,9 @@ def _render_narrative(pred: dict, theme: str) -> None:
 
 
 _YOGA_TONE = {
-    "benefic": ("#6fcf97", "chip-ok"),
-    "mixed": ("#f2c94c", "chip-mix"),
-    "malefic": ("#ef6b6b", "chip-bad"),
+    "benefic": ("var(--green)", "chip-ok"),
+    "mixed": ("var(--amber)", "chip-mix"),
+    "malefic": ("var(--red)", "chip-bad"),
 }
 
 
@@ -253,16 +253,16 @@ def _render_yogas(pred: dict, theme: str) -> None:
         return
     st.caption("Classical combinations that shape potentials (they unfold through Dasha & transits).")
     for y in yogas:
-        colour, cls = _YOGA_TONE.get(y["tone"], ("#f2c94c", "chip-mix"))
+        colour, cls = _YOGA_TONE.get(y["tone"], ("var(--amber)", "chip-mix"))
         if theme == "horoscope":
             st.markdown(
                 _wrap(
                     theme,
-                    f"<span class='pill' style='background:{colour};color:#0b0e1a;border:none'>"
+                    f"<span class='pill' style='background:{colour};color:var(--on-status);border:none'>"
                     f"{y['category']}</span>"
-                    f"<b style='font-size:16px;color:#fff;display:block;margin-top:6px'>{y['name']}</b>"
+                    f"<b style='font-size:16px;color:var(--ink-strong);display:block;margin-top:6px'>{y['name']}</b>"
                     f"<div style='margin-top:6px;line-height:1.5'>{y['detail']}</div>",
-                    border=f"rgba({'111,207,151' if y['tone']=='benefic' else '239,107,107' if y['tone']=='malefic' else '242,201,76'},0.3)",
+                    border=f"color-mix(in srgb, var(--{'green' if y['tone']=='benefic' else 'red' if y['tone']=='malefic' else 'amber'}) 30%, transparent)",
                 ),
                 unsafe_allow_html=True,
             )
@@ -285,11 +285,11 @@ def _render_divisional(pred: dict, theme: str) -> None:
             st.markdown(
                 _wrap(
                     theme,
-                    f"<b style='font-size:16px;color:#e4defe;display:block'>{d['name']}</b>"
+                    f"<b style='font-size:16px;color:var(--primary-soft);display:block'>{d['name']}</b>"
                     f"<div class='subtle' style='margin-top:2px'>{d['theme']}</div>"
                     f"<div style='margin-top:6px;line-height:1.5'>Ascendant "
                     f"<b>{d['lagna_sign']}</b>{vg}.<br>{d['note']}</div>",
-                    border="rgba(167,139,250,0.25)",
+                    border="color-mix(in srgb, var(--primary) 25%, transparent)",
                 ),
                 unsafe_allow_html=True,
             )
@@ -315,24 +315,24 @@ def _render_combinations_reading(pred: dict, theme: str) -> None:
 
     if nutshell:
         st.markdown(
-            _wrap(theme, f"<b style='color:#e4defe'>In a nutshell</b><br>{nutshell}",
-                  border="rgba(167,139,250,0.4)") if theme == "horoscope"
+            _wrap(theme, f"<b style='color:var(--primary-soft)'>In a nutshell</b><br>{nutshell}",
+                  border="color-mix(in srgb, var(--primary) 40%, transparent)") if theme == "horoscope"
             else f"> {nutshell}",
             unsafe_allow_html=(theme == "horoscope"),
         )
 
-    tone_colour = {"good": "#6fcf97", "caution": "#eb5757", "neutral": "#f2c94c"}
+    tone_colour = {"good": "var(--green)", "caution": "var(--red)", "neutral": "var(--amber)"}
     tone_mark = {"good": "\u2705", "caution": "\u26a0\ufe0f", "neutral": "\u2022"}
     for block in areas:
         with st.expander(block["area"], expanded=False):
             for ln in block["lines"]:
-                colour = tone_colour.get(ln["tone"], "#f2c94c")
+                colour = tone_colour.get(ln["tone"], "var(--amber)")
                 mark = tone_mark.get(ln["tone"], "\u2022")
                 if theme == "horoscope":
                     st.markdown(
                         _wrap(theme,
                               f"<span style='color:{colour}'>{mark}</span> {ln['text']}",
-                              border="rgba(167,139,250,0.18)"),
+                              border="color-mix(in srgb, var(--primary) 18%, transparent)"),
                         unsafe_allow_html=True,
                     )
                 else:
@@ -499,7 +499,7 @@ def render_prediction_results(
         st.markdown("**Watch points**")
         for c in pred["cautions"]:
             if theme == "horoscope":
-                st.markdown(_wrap(theme, c, border="rgba(239,107,107,0.3)"),
+                st.markdown(_wrap(theme, c, border="color-mix(in srgb, var(--red) 30%, transparent)"),
                             unsafe_allow_html=True)
             else:
                 st.warning(c)

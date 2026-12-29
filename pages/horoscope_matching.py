@@ -11,6 +11,7 @@ from astro.active_chart import get_active_birth
 from astro import geo
 from astro.chart_engine import BirthData
 from astro.matching import match_from_birth, matching_markdown
+from astro import palette
 from astro.report_viz import spiderweb_figure, spiderweb_overlay_figure, spiderweb_svg
 
 st.set_page_config(page_title="Horoscope Matching", page_icon="\U0001f491", layout="wide")
@@ -18,10 +19,10 @@ st.set_page_config(page_title="Horoscope Matching", page_icon="\U0001f491", layo
 st.markdown(
     """
     <style>
-      .pred-title {font-size:20px; color:#e4defe; font-weight:700;}
-      .chip-ok {background:#6fcf97;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
-      .chip-mix {background:#f2c94c;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
-      .chip-bad {background:#ef6b6b;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
+      .pred-title {font-size:20px; color:var(--primary-soft); font-weight:700;}
+      .chip-ok {background:var(--green);color:var(--on-status);padding:2px 10px;border-radius:999px;font-size:12px;}
+      .chip-mix {background:var(--amber);color:var(--on-status);padding:2px 10px;border-radius:999px;font-size:12px;}
+      .chip-bad {background:var(--red);color:var(--on-status);padding:2px 10px;border-radius:999px;font-size:12px;}
     </style>
     """,
     unsafe_allow_html=True,
@@ -131,7 +132,7 @@ st.markdown(
     <div class="pcard">
       <span class="{chip}">{m['total_points']}/36 — {m['verdict']} ({m['percent']}%)</span>
       <div class="pred-title" style="margin-top:8px">{m['groom_name']} & {m['bride_name']}</div>
-      <div style="margin-top:6px;color:#9aa3b8">{m['verdict_detail']}</div>
+      <div style="margin-top:6px;color:var(--muted)">{m['verdict_detail']}</div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -172,7 +173,7 @@ with sw1:
     g_fig = spiderweb_figure(
         scores=g_scores, theme="horoscope",
         title=f"{m['groom_name']} — strength map",
-        line_color="#56a0ff", fill_color="rgba(86,160,255,0.28)",
+        line_color=palette.colors()["blue"], fill_color=palette.alpha(palette.colors()["blue"], 0.28),
     )
     if g_fig is not None:
         st.plotly_chart(g_fig, use_container_width=True, config={"displayModeBar": False})
@@ -180,7 +181,7 @@ with sw1:
         st.markdown(
             spiderweb_svg(
                 scores=g_scores, theme="horoscope",
-                title=f"{m['groom_name']} — strength map", line_color="#56a0ff",
+                title=f"{m['groom_name']} — strength map", line_color=palette.colors()["blue"],
             ),
             unsafe_allow_html=True,
         )
@@ -192,7 +193,7 @@ with sw2:
     b_fig = spiderweb_figure(
         scores=b_scores, theme="horoscope",
         title=f"{m['bride_name']} — strength map",
-        line_color="#a78bfa", fill_color="rgba(167,139,250,0.28)",
+        line_color=palette.colors()["primary"], fill_color=palette.alpha(palette.colors()["primary"], 0.28),
     )
     if b_fig is not None:
         st.plotly_chart(b_fig, use_container_width=True, config={"displayModeBar": False})
@@ -200,7 +201,7 @@ with sw2:
         st.markdown(
             spiderweb_svg(
                 scores=b_scores, theme="horoscope",
-                title=f"{m['bride_name']} — strength map", line_color="#a78bfa",
+                title=f"{m['bride_name']} — strength map", line_color=palette.colors()["primary"],
             ),
             unsafe_allow_html=True,
         )

@@ -27,9 +27,9 @@ st.set_page_config(page_title="Transits & Timing", page_icon="\U0001fa90", layou
 st.markdown(
     """
     <style>
-      .good {border-left:4px solid #6fcf97;}
-      .bad {border-left:4px solid #ef6b6b;}
-      .neutral {border-left:4px solid #f2c94c;}
+      .good {border-left:4px solid var(--green);}
+      .bad {border-left:4px solid var(--red);}
+      .neutral {border-left:4px solid var(--amber);}
     </style>
     """,
     unsafe_allow_html=True,
@@ -108,7 +108,7 @@ _TONE = {"favourable": "good", "challenging": "bad", "neutral": "neutral"}
 for h in report["highlights"]:
     st.markdown(
         f"<div class='pcard {_TONE.get(h['tone'], 'neutral')}'>"
-        f"<b style='color:#e4defe'>{h['title']}</b>"
+        f"<b style='color:var(--primary-soft)'>{h['title']}</b>"
         f"<div style='margin-top:4px'>{h['detail']}</div></div>",
         unsafe_allow_html=True,
     )
@@ -141,24 +141,24 @@ def _theme(lord):
 if maha:
     st.markdown(
         f"<div class='pcard'>"
-        f"<b style='color:#e4defe;font-size:18px'>Mahadasha: {maha.lord}</b> "
-        f"<span style='color:#9aa3b8'>({maha.start:%b %Y} → {maha.end:%b %Y})</span>"
+        f"<b style='color:var(--primary-soft);font-size:18px'>Mahadasha: {maha.lord}</b> "
+        f"<span style='color:var(--muted)'>({maha.start:%b %Y} → {maha.end:%b %Y})</span>"
         f"<div style='margin-top:4px'>Broad life theme: {_theme(maha.lord)}.</div></div>",
         unsafe_allow_html=True,
     )
 if antar:
     st.markdown(
         f"<div class='pcard'>"
-        f"<b style='color:#e4defe;font-size:17px'>Antardasha: {antar.lord}</b> "
-        f"<span style='color:#9aa3b8'>({antar.start:%d %b %Y} → {antar.end:%d %b %Y})</span>"
+        f"<b style='color:var(--primary-soft);font-size:17px'>Antardasha: {antar.lord}</b> "
+        f"<span style='color:var(--muted)'>({antar.start:%d %b %Y} → {antar.end:%d %b %Y})</span>"
         f"<div style='margin-top:4px'>Sub-theme: {_theme(antar.lord)}.</div></div>",
         unsafe_allow_html=True,
     )
 if prat:
     st.markdown(
         f"<div class='pcard'>"
-        f"<b style='color:#e4defe;font-size:16px'>Pratyantardasha: {prat.lord}</b> "
-        f"<span style='color:#9aa3b8'>({prat.start:%d %b %Y} → {prat.end:%d %b %Y})</span>"
+        f"<b style='color:var(--primary-soft);font-size:16px'>Pratyantardasha: {prat.lord}</b> "
+        f"<span style='color:var(--muted)'>({prat.start:%d %b %Y} → {prat.end:%d %b %Y})</span>"
         f"<div style='margin-top:4px'>Immediate flavour right now: {_theme(prat.lord)}.</div></div>",
         unsafe_allow_html=True,
     )

@@ -13,6 +13,8 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List, Optional
 
+from . import palette
+
 # Short axis labels that fit a radar chart without crowding.
 _AXIS_LABEL = {
     "Personality & nature": "Self",
@@ -135,11 +137,11 @@ def spiderweb_figure(
     labels_c = labels + [labels[0]]
     scores_c = vals + [vals[0]]
 
-    dark = True  # the app is dark-only; the light palette was unreadable on it
-    line = line_color or "#b9a6ff"
-    fill = fill_color or "rgba(167,139,250,0.35)"
-    grid = "rgba(255,255,255,0.28)" if dark else "rgba(36,30,27,0.12)"
-    font = "#f1f5f9" if dark else "#241e1b"
+    c = palette.colors()
+    line = line_color or c["primary"]
+    fill = fill_color or palette.alpha(line, 0.32)
+    grid = palette.alpha(c["ink"], 0.22)
+    font = c["ink"]
     paper = "rgba(0,0,0,0)"
 
     fig = go.Figure()
@@ -159,11 +161,11 @@ def spiderweb_figure(
             radialaxis=dict(
                 visible=True, range=[0, 100],
                 tickvals=[25, 50, 75, 100],
-                tickfont=dict(size=12, color="#b4bcd0"),
+                tickfont=dict(size=12, color=c["muted"]),
                 gridcolor=grid, linecolor=grid,
             ),
             angularaxis=dict(
-                tickfont=dict(size=15, color=font, family="Inter, system-ui, sans-serif"),
+                tickfont=dict(size=15, color=font, family=palette.FONT_HEAD),
                 gridcolor=grid, linecolor=grid,
             ),
         ),
@@ -172,10 +174,10 @@ def spiderweb_figure(
         plot_bgcolor=paper,
         margin=dict(l=40, r=40, t=36, b=36),
         height=420,
-        font=dict(color=font, family="Inter, DM Sans, sans-serif"),
+        font=dict(color=font, family=palette.FONT_BODY),
         title=dict(
             text=title,
-            font=dict(size=17, color="#f1f5f9", family="Inter, system-ui, sans-serif"),
+            font=dict(size=17, color=font, family=palette.FONT_HEAD),
             x=0.5, xanchor="center",
         ),
     )
@@ -201,26 +203,26 @@ def spiderweb_overlay_figure(
     g_vals = [a["score"] for a in groom_scores] + [groom_scores[0]["score"]]
     b_vals = [a["score"] for a in bride_scores] + [bride_scores[0]["score"]]
     labels_c = labels + [labels[0]]
-    dark = True  # the app is dark-only; the light palette was unreadable on it
-    grid = "rgba(255,255,255,0.28)" if dark else "rgba(36,30,27,0.12)"
-    font = "#f1f5f9" if dark else "#241e1b"
+    c = palette.colors()
+    grid = palette.alpha(c["ink"], 0.22)
+    font = c["ink"]
     paper = "rgba(0,0,0,0)"
     fig = go.Figure()
     fig.add_trace(go.Scatterpolar(
         r=g_vals, theta=labels_c, fill="toself",
-        fillcolor="rgba(86,160,255,0.22)", line=dict(color="#56a0ff", width=2.5),
+        fillcolor=palette.alpha(c["blue"], 0.22), line=dict(color=c["blue"], width=2.5),
         name=groom_name, hovertemplate="<b>%{theta}</b><br>" + groom_name + ": %{r}<extra></extra>",
     ))
     fig.add_trace(go.Scatterpolar(
         r=b_vals, theta=labels_c, fill="toself",
-        fillcolor="rgba(167,139,250,0.22)", line=dict(color="#a78bfa", width=2.5),
+        fillcolor=palette.alpha(c["primary"], 0.22), line=dict(color=c["primary"], width=2.5),
         name=bride_name, hovertemplate="<b>%{theta}</b><br>" + bride_name + ": %{r}<extra></extra>",
     ))
     fig.update_layout(
         polar=dict(
             bgcolor=paper,
             radialaxis=dict(visible=True, range=[0, 100], tickvals=[25, 50, 75, 100],
-                            tickfont=dict(size=12, color="#b4bcd0"), gridcolor=grid, linecolor=grid),
+                            tickfont=dict(size=12, color=c["muted"]), gridcolor=grid, linecolor=grid),
             angularaxis=dict(tickfont=dict(size=13, color=font), gridcolor=grid, linecolor=grid),
         ),
         showlegend=True,
@@ -229,7 +231,7 @@ def spiderweb_overlay_figure(
         margin=dict(l=40, r=40, t=56, b=36), height=440,
         font=dict(color=font),
         title=dict(text="Bride & Groom life-area comparison",
-                   font=dict(size=16, color="#a78bfa"), x=0.5, xanchor="center"),
+                   font=dict(size=16, color=c["primary"]), x=0.5, xanchor="center"),
     )
     return fig
 
@@ -245,13 +247,11 @@ def spiderweb_svg(
 ) -> str:
     """Pure-SVG spiderweb that works without plotly (Streamlit Cloud safe)."""
     areas = scores if scores is not None else life_area_scores(pred or {})
-    dark = True  # the app is dark-only; the light palette was unreadable on it
-    line = line_color or ("#a78bfa" if dark else "#e11d48")
-    fill = "rgba(167,139,250,0.30)" if dark else "rgba(225,29,72,0.22)"
-    if line_color == "#56a0ff":
-        fill = "rgba(86,160,255,0.28)"
-    grid = "rgba(255,255,255,0.32)" if dark else "rgba(36,30,27,0.18)"
-    font = "#f1f5f9" if dark else "#241e1b"
+    c = palette.colors()
+    line = line_color or c["primary"]
+    fill = palette.alpha(line, 0.28)
+    grid = palette.alpha(c["ink"], 0.24)
+    font = c["ink"]
     cx = cy = size / 2
     radius = size * 0.34
     n = max(len(areas), 3)
@@ -278,7 +278,7 @@ def spiderweb_svg(
         lx, ly = point(i, 118)
         labels_svg.append(
             f'<text x="{lx:.1f}" y="{ly:.1f}" fill="{font}" font-size="13" '
-            f'font-family="Inter,sans-serif" text-anchor="middle" '
+            f'font-family="{palette.FONT_BODY}" text-anchor="middle" '
             f'dominant-baseline="middle">{a["label"]}</text>'
         )
 
@@ -296,7 +296,7 @@ def spiderweb_svg(
 
     title_svg = (
         f'<text x="{cx:.1f}" y="28" fill="{line}" font-size="16" '
-        f'font-family="Georgia,serif" text-anchor="middle" font-weight="700">'
+        f'font-family="{palette.FONT_HEAD}" text-anchor="middle" font-weight="700">'
         f"{title}</text>"
     )
     return (

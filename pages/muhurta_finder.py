@@ -17,11 +17,11 @@ st.set_page_config(page_title="Muhurta Finder", page_icon="\U0001f550", layout="
 st.markdown(
     """
     <style>
-      .chip-ok {background:#6fcf97;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
-      .chip-mix {background:#f2c94c;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
-      .chip-bad {background:#ef6b6b;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
-      .win {display:inline-block; background:rgba(111,207,151,0.12);
-             border:1px solid rgba(111,207,151,0.35); border-radius:999px;
+      .chip-ok {background:var(--green);color:var(--on-status);padding:2px 10px;border-radius:999px;font-size:12px;}
+      .chip-mix {background:var(--amber);color:var(--on-status);padding:2px 10px;border-radius:999px;font-size:12px;}
+      .chip-bad {background:var(--red);color:var(--on-status);padding:2px 10px;border-radius:999px;font-size:12px;}
+      .win {display:inline-block; background:color-mix(in srgb, var(--green) 12%, transparent);
+             border:1px solid color-mix(in srgb, var(--green) 35%, transparent); border-radius:999px;
              padding:3px 12px; margin:3px 4px 0 0; font-size:13px;}
     </style>
     """,
@@ -114,9 +114,9 @@ for r in result["top"]:
     st.markdown(
         f"<div class='pcard'>"
         f"<span class='{_CHIP[r.verdict]}'>{r.verdict} · {r.score:.0f}%</span> "
-        f"<b style='color:#e4defe;font-size:17px'>&nbsp;{r.d.strftime('%A, %d %b %Y')}</b>"
+        f"<b style='color:var(--primary-soft);font-size:17px'>&nbsp;{r.d.strftime('%A, %d %b %Y')}</b>"
         f"<div style='margin-top:6px'>Best window: <b>{when}</b></div>"
-        f"<div style='margin-top:4px;color:#9aa3b8'>{r.nakshatra} nakshatra · "
+        f"<div style='margin-top:4px;color:var(--muted)'>{r.nakshatra} nakshatra · "
         f"{r.tithi} · Yoga {r.yoga} · Karana {r.karana}</div>"
         f"</div>",
         unsafe_allow_html=True,

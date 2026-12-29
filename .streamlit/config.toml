@@ -1,10 +1,42 @@
+# No base theme: light or dark follows the visitor's device.
+# Colours mirror astro/palette.py.
 [theme]
-base = "dark"
-primaryColor = "#a78bfa"
-backgroundColor = "#0b0f19"
-secondaryBackgroundColor = "#121826"
-textColor = "#f1f5f9"
-font = "sans serif"
+font = "'Plus Jakarta Sans', sans-serif"
+headingFont = "'Space Grotesk', sans-serif"
+codeFont = "'JetBrains Mono', monospace"
+baseRadius = "16px"
+
+[[theme.fontFaces]]
+family = "Space Grotesk"
+url = "app/static/SpaceGrotesk.ttf"
+weight = "300 700"
+
+[[theme.fontFaces]]
+family = "Plus Jakarta Sans"
+url = "app/static/PlusJakartaSans.ttf"
+weight = "200 800"
+
+[[theme.fontFaces]]
+family = "JetBrains Mono"
+url = "app/static/JetBrainsMono.ttf"
+weight = "100 800"
+
+[theme.light]
+primaryColor = "#006b54"
+linkColor = "#006b54"
+backgroundColor = "#f4f7f6"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#14211d"
+borderColor = "#c8d3d0"
+
+[theme.dark]
+primaryColor = "#4ee0b3"
+linkColor = "#4ee0b3"
+backgroundColor = "#0a141e"
+secondaryBackgroundColor = "#142333"
+textColor = "#dde6ee"
+borderColor = "#293f53"
 
 [server]
 headless = true
+enableStaticServing = true

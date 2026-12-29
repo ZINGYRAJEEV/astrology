@@ -8,7 +8,7 @@ import streamlit as st
 
 
 def _tone_colour(tone: str) -> str:
-    return {"good": "#6fcf97", "bad": "#ef6b6b", "mixed": "#f2c94c"}.get(tone, "#f2c94c")
+    return {"good": "var(--green)", "bad": "var(--red)", "mixed": "var(--amber)"}.get(tone, "var(--amber)")
 
 
 def render_chart_explain(

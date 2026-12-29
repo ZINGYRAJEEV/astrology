@@ -23,8 +23,6 @@ st.set_page_config(page_title="Daily Panchang", page_icon="\U0001f4c5", layout="
 st.markdown(
     """
     <style>
-      700&family=Inter:wght@400;600&display=swap');
-      .stApp {background: linear-gradient(180deg,#070912,#0c1020); color:#e8ebf2; font-family:Inter,sans-serif;}
     </style>
     """,
     unsafe_allow_html=True,

@@ -19,10 +19,10 @@ st.set_page_config(page_title="Life Prediction", page_icon="\U0001f52e", layout=
 st.markdown(
     """
     <style>
-      .pred-title {font-size:20px; color:#e4defe; font-weight:700;}
-      .chip-ok {background:#6fcf97;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
-      .chip-mix {background:#f2c94c;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
-      .chip-bad {background:#ef6b6b;color:#0b0e1a;padding:2px 10px;border-radius:999px;font-size:12px;}
+      .pred-title {font-size:20px; color:var(--primary-soft); font-weight:700;}
+      .chip-ok {background:var(--green);color:var(--on-status);padding:2px 10px;border-radius:999px;font-size:12px;}
+      .chip-mix {background:var(--amber);color:var(--on-status);padding:2px 10px;border-radius:999px;font-size:12px;}
+      .chip-bad {background:var(--red);color:var(--on-status);padding:2px 10px;border-radius:999px;font-size:12px;}
     </style>
     """,
     unsafe_allow_html=True,

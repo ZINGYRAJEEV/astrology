@@ -69,14 +69,14 @@ if st.button("Cast the chart & answer", type="primary", use_container_width=True
         tz = tz_manual
     res = answer_prashna(qtype, when, lat, lon, tz, place)
 
-    color = {"Favourable": "#6fcf97", "Mixed": "#f2c94c", "Unfavourable": "#eb5757"}[res["verdict"]]
+    color = {"Favourable": "var(--green)", "Mixed": "var(--amber)", "Unfavourable": "var(--red)"}[res["verdict"]]
     if question_text:
         st.markdown(f"> **Q:** {question_text}")
     st.markdown(
         f"<div class='pcard'>"
         f"<span class='verdict' style='color:{color}'>{res['verdict']}</span> "
-        f"&nbsp; <span style='color:#9aa4bf'>({res['score']}% favourable)</span><br>"
-        f"<span style='color:#9aa4bf'>{res['question_type']} · asked {res['asked_at']} · {res['place']}</span>"
+        f"&nbsp; <span style='color:var(--muted)'>({res['score']}% favourable)</span><br>"
+        f"<span style='color:var(--muted)'>{res['question_type']} · asked {res['asked_at']} · {res['place']}</span>"
         f"</div>",
         unsafe_allow_html=True,
     )
@@ -84,8 +84,8 @@ if st.button("Cast the chart & answer", type="primary", use_container_width=True
 
     st.markdown(
         f"<div class='pcard'>"
-        f"<b style='color:#e4defe'>Query Ascendant:</b> {res['lagna']} &nbsp;·&nbsp; "
-        f"<b style='color:#e4defe'>Moon:</b> {res['moon_sign']} ({res['moon_nakshatra']})"
+        f"<b style='color:var(--primary-soft)'>Query Ascendant:</b> {res['lagna']} &nbsp;·&nbsp; "
+        f"<b style='color:var(--primary-soft)'>Moon:</b> {res['moon_sign']} ({res['moon_nakshatra']})"
         f"</div>",
         unsafe_allow_html=True,
     )
@@ -96,11 +96,11 @@ if st.button("Cast the chart & answer", type="primary", use_container_width=True
 
     if res.get("yogas"):
         st.markdown("### Tajika yogas (how the significators connect)")
-        tone = {"Ithasala": "#6fcf97", "Kamboola": "#6fcf97",
-                "Nakta": "#f2c94c", "Yamaya": "#f2c94c",
-                "Ishrafa": "#eb5757", "Manau": "#eb5757"}
+        tone = {"Ithasala": "var(--green)", "Kamboola": "var(--green)",
+                "Nakta": "var(--amber)", "Yamaya": "var(--amber)",
+                "Ishrafa": "var(--red)", "Manau": "var(--red)"}
         for y in res["yogas"]:
-            c = tone.get(y["type"], "#9aa4bf")
+            c = tone.get(y["type"], "var(--muted)")
             st.markdown(
                 f"<div class='pcard'><b style='color:{c}'>{y['type']}</b> "
                 f"({' & '.join(y['planets'])}) — {y['reason']}</div>",

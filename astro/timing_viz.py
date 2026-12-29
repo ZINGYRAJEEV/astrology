@@ -11,15 +11,20 @@ import json
 from datetime import datetime
 from typing import Dict, List, Optional
 
+from . import palette
+
+# Mid-tones that read on both the light and dark backgrounds.
 _AREA_COLOURS = {
-    "Career": "#5b8def",
-    "Wealth": "#6fcf97",
-    "Family": "#f2c94c",
-    "Health": "#eb8f6b",
-    "Spiritual": "#c9b6ff",
+    "Career": "#3b82c4",
+    "Wealth": "#12a150",
+    "Family": "#b7791f",
+    "Health": "#d9603b",
+    "Spiritual": "#8b6fd6",
 }
 
-_TONE_COLOUR = {"good": "#6fcf97", "mixed": "#f2c94c", "bad": "#ef6b6b"}
+
+def _tone_colour(tone: str) -> str:
+    return palette.colors()[{"good": "green", "mixed": "amber", "bad": "red"}[tone]]
 
 
 def _payload(summary: Dict) -> Dict:
@@ -93,6 +98,7 @@ def timeline_figure(summary: Dict):
     if not chapters:
         return None
 
+    c = palette.colors()
     fig = go.Figure()
     for ch in reversed(chapters):
         start = datetime.fromisoformat(ch["start"])
@@ -104,9 +110,9 @@ def timeline_figure(summary: Dict):
             y=[ch["label"]],
             orientation="h",
             marker=dict(
-                color=_TONE_COLOUR[tone],
+                color=_tone_colour(tone),
                 line=dict(
-                    color="#e4defe" if ch.get("is_current") else "rgba(0,0,0,0)",
+                    color=palette.colors()["ink-strong"] if ch.get("is_current") else "rgba(0,0,0,0)",
                     width=2 if ch.get("is_current") else 0,
                 ),
             ),
@@ -123,19 +129,19 @@ def timeline_figure(summary: Dict):
         ))
 
     fig.update_layout(
-        title=dict(text="Antardasha timeline", font=dict(color="#a78bfa", size=16)),
+        title=dict(text="Antardasha timeline", font=dict(color=c["primary"], size=16)),
         barmode="overlay",
         height=max(220, 48 * len(chapters) + 80),
         margin=dict(l=20, r=20, t=50, b=40),
-        paper_bgcolor="rgba(11,14,26,0)",
-        plot_bgcolor="rgba(21,26,44,0.55)",
-        font=dict(color="#e8ebf2"),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor=palette.alpha(c["ink"], 0.04),
+        font=dict(color=c["ink"], family=palette.FONT_BODY),
         xaxis=dict(
             type="date",
-            gridcolor="rgba(255,255,255,0.06)",
+            gridcolor=palette.alpha(c["ink"], 0.10),
             title="",
         ),
-        yaxis=dict(gridcolor="rgba(255,255,255,0.04)", title=""),
+        yaxis=dict(gridcolor=palette.alpha(c["ink"], 0.07), title=""),
         bargap=0.35,
     )
     return fig
@@ -177,14 +183,15 @@ def impact_figure(summary: Dict):
             for a in areas:
                 series[a].append(float(ch["scores"][a]["score"]))
 
+    c = palette.colors()
     fig = go.Figure()
     # Soft good/mixed/bad bands
     if xs:
         x0, x1 = xs[0], xs[-1]
         for y0, y1, colour in (
-            (0, 38, "rgba(239,107,107,0.10)"),
-            (38, 65, "rgba(242,201,76,0.08)"),
-            (65, 100, "rgba(111,207,151,0.10)"),
+            (0, 38, palette.alpha(c["red"], 0.10)),
+            (38, 65, palette.alpha(c["amber"], 0.10)),
+            (65, 100, palette.alpha(c["green"], 0.10)),
         ):
             fig.add_shape(
                 type="rect", x0=x0, x1=x1, y0=y0, y1=y1,
@@ -204,15 +211,15 @@ def impact_figure(summary: Dict):
         ))
 
     fig.update_layout(
-        title=dict(text="Impact by life area (high = favourable)", font=dict(color="#a78bfa", size=16)),
+        title=dict(text="Impact by life area (high = favourable)", font=dict(color=c["primary"], size=16)),
         height=360,
         margin=dict(l=40, r=20, t=50, b=40),
-        paper_bgcolor="rgba(11,14,26,0)",
-        plot_bgcolor="rgba(21,26,44,0.55)",
-        font=dict(color="#e8ebf2"),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor=palette.alpha(c["ink"], 0.04),
+        font=dict(color=c["ink"], family=palette.FONT_BODY),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
-        xaxis=dict(gridcolor="rgba(255,255,255,0.06)"),
-        yaxis=dict(range=[0, 100], title="Score", gridcolor="rgba(255,255,255,0.06)"),
+        xaxis=dict(gridcolor=palette.alpha(c["ink"], 0.10)),
+        yaxis=dict(range=[0, 100], title="Score", gridcolor=palette.alpha(c["ink"], 0.10)),
         hovermode="x unified",
     )
     return fig
@@ -248,7 +255,7 @@ def render_timing_viz(summary: Optional[Dict], *, height: int = 780) -> None:
         for i, y in enumerate(years):
             with cols[i % len(cols)]:
                 tone = _avg_tone(y["scores"])
-                border = _TONE_COLOUR[tone]
+                border = _tone_colour(tone)
                 with st.expander(f"{y['year']} — {y['tag']}", expanded=(i == 0)):
                     st.markdown(
                         f"<div style='border-left:4px solid {border};padding-left:10px'>",

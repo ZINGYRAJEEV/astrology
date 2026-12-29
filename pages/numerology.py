@@ -15,23 +15,19 @@ st.set_page_config(page_title="Numerology", page_icon="🔢", layout="wide")
 st.markdown(
     """
     <style>
-      700&family=DM+Sans:wght@400;500;600&display=swap');
 
-      :root {--ink:#e8ebf2; --muted:#9aa3b8; --gold:#a78bfa; --gold-soft:#e4defe;
-        --panel:rgba(28,33,54,0.55); --border:rgba(167,139,250,0.16);
-        --ok:#6fcf97; --warn:#f2c94c; --bad:#ef6b6b;}
-      .hero {font-family:'Cormorant Garamond',serif; font-size:48px; font-weight:700;
+      .hero {font-family:var(--serif); font-size:48px; font-weight:700;
         line-height:1.05; margin:0;
-        background: linear-gradient(120deg,#fff 8%, var(--gold) 55%, #9ec5ff 95%);
+        background: linear-gradient(120deg,var(--ink-strong) 8%, var(--gold) 55%, var(--blue) 95%);
         -webkit-background-clip:text; -webkit-text-fill-color:transparent;}
       .num-card {background: var(--panel); border:1px solid var(--border); border-radius:18px;
         padding:18px 18px 16px; height:100%;}
-      .num-big {font-family:'Cormorant Garamond',serif; font-size:44px; font-weight:700;
+      .num-big {font-family:var(--serif); font-size:44px; font-weight:700;
         color:var(--gold-soft); line-height:1; margin:6px 0 4px;}
       .num-label {font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);}
-      .num-sub {color:#cbd2e0; font-size:14px; margin-top:4px;}
-      .pill-ok {background:rgba(111,207,151,0.18); color:var(--ok); border-color:rgba(111,207,151,0.35);}
-      .pill-warn {background:rgba(242,201,76,0.16); color:var(--warn); border-color:rgba(242,201,76,0.35);}
+      .num-sub {color:var(--ink); font-size:14px; margin-top:4px;}
+      .pill-ok {background:color-mix(in srgb, var(--green) 18%, transparent); color:var(--ok); border-color:color-mix(in srgb, var(--green) 35%, transparent);}
+      .pill-warn {background:color-mix(in srgb, var(--amber) 16%, transparent); color:var(--warn); border-color:color-mix(in srgb, var(--amber) 35%, transparent);}
       .section-card {background: var(--panel); border:1px solid var(--border); border-radius:16px;
         padding:16px 18px; margin-bottom:10px;}
       .muted {color:var(--muted); font-size:13px;}
@@ -112,19 +108,19 @@ if "num_chart" not in st.session_state:
     st.markdown("#### What you’ll get")
     a, b, c = st.columns(3)
     a.markdown(
-        "<div class='section-card'><b style='color:#e4defe'>Core portrait</b>"
+        "<div class='section-card'><b style='color:var(--primary-soft)'>Core portrait</b>"
         "<div class='muted' style='margin-top:6px'>Life Path, Destiny, Heart’s Desire, "
         "Personality, and Attainment — each with a plain-language meaning.</div></div>",
         unsafe_allow_html=True,
     )
     b.markdown(
-        "<div class='section-card'><b style='color:#e4defe'>Inner alignment</b>"
+        "<div class='section-card'><b style='color:var(--primary-soft)'>Inner alignment</b>"
         "<div class='muted' style='margin-top:6px'>Whether your private drive and public "
         "mask agree — or where the tension lives.</div></div>",
         unsafe_allow_html=True,
     )
     c.markdown(
-        "<div class='section-card'><b style='color:#e4defe'>Two systems</b>"
+        "<div class='section-card'><b style='color:var(--primary-soft)'>Two systems</b>"
         "<div class='muted' style='margin-top:6px'>Pythagorean for personality depth, "
         "Chaldean for vibrational / luck lens — or compare both.</div></div>",
         unsafe_allow_html=True,
@@ -235,7 +231,7 @@ def _render_current(chart: dict) -> None:
     st.markdown("### Current name shift")
     st.markdown(
         f"<div class='section-card'>{cur['note']}<br><br>"
-        f"<b style='color:#e4defe'>{cur['name']}</b> → "
+        f"<b style='color:var(--primary-soft)'>{cur['name']}</b> → "
         f"Destiny <b>{cur['destiny']['display']}</b> · "
         f"Heart <b>{cur['heart']['display']}</b> · "
         f"Personality <b>{cur['personality']['display']}</b></div>",

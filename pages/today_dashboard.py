@@ -20,14 +20,14 @@ st.set_page_config(page_title="Today for You", page_icon="\U0001f31e", layout="w
 st.markdown(
     """
     <style>
-      .chip-ok {background:#6fcf97;color:#0b0e1a;padding:3px 12px;border-radius:999px;font-size:13px;}
-      .chip-mix {background:#f2c94c;color:#0b0e1a;padding:3px 12px;border-radius:999px;font-size:13px;}
-      .chip-bad {background:#ef6b6b;color:#0b0e1a;padding:3px 12px;border-radius:999px;font-size:13px;}
-      .win {display:inline-block; background:rgba(111,207,151,0.12);
-             border:1px solid rgba(111,207,151,0.35); border-radius:999px;
+      .chip-ok {background:var(--green);color:var(--on-status);padding:3px 12px;border-radius:999px;font-size:13px;}
+      .chip-mix {background:var(--amber);color:var(--on-status);padding:3px 12px;border-radius:999px;font-size:13px;}
+      .chip-bad {background:var(--red);color:var(--on-status);padding:3px 12px;border-radius:999px;font-size:13px;}
+      .win {display:inline-block; background:color-mix(in srgb, var(--green) 12%, transparent);
+             border:1px solid color-mix(in srgb, var(--green) 35%, transparent); border-radius:999px;
              padding:3px 12px; margin:3px 4px 0 0; font-size:13px;}
-      .bad {display:inline-block; background:rgba(239,107,107,0.12);
-             border:1px solid rgba(239,107,107,0.35); border-radius:999px;
+      .bad {display:inline-block; background:color-mix(in srgb, var(--red) 12%, transparent);
+             border:1px solid color-mix(in srgb, var(--red) 35%, transparent); border-radius:999px;
              padding:3px 12px; margin:3px 4px 0 0; font-size:13px;}
     </style>
     """,
@@ -119,9 +119,9 @@ if not db:
 st.markdown(
     f"<div class='pcard'>"
     f"<span class='{_CHIP[db['verdict']]}'>{db['verdict']} · {db['score']:.0f}%</span> "
-    f"<b style='color:#e4defe;font-size:20px'>&nbsp;{db['name']}</b>"
+    f"<b style='color:var(--primary-soft);font-size:20px'>&nbsp;{db['name']}</b>"
     f"<div style='margin-top:8px;font-size:16px'>{db['headline']}</div>"
-    f"<div style='margin-top:6px;color:#9aa3b8'>{db['date'].strftime('%A, %d %b %Y')} · "
+    f"<div style='margin-top:6px;color:var(--muted)'>{db['date'].strftime('%A, %d %b %Y')} · "
     f"{db['weekday']} · {db['place']}</div>"
     f"</div>",
     unsafe_allow_html=True,

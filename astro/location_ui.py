@@ -110,6 +110,7 @@ def _picker(
     mode_label: str = "Location",
     default_city: Optional[str] = None,
     at_dt: Optional[datetime] = None,
+    keep: Optional[geo.PlaceInfo] = None,
 ) -> Tuple[float, float, str, Optional[str], Optional[float]]:
     _ingest_geo_query(key_prefix)
     at_dt = at_dt or clock.user_now()
@@ -129,12 +130,17 @@ def _picker(
 
     choose(True)
 
+    modes = ["Search any town", "Pick a city", "Use current location", "Manual lat/long"]
+    keep_mode = f"Keep {keep.name}" if keep else None
     mode = st.radio(
         mode_label,
-        ["Search any town", "Pick a city", "Use current location", "Manual lat/long"],
+        [keep_mode, *modes] if keep else modes,
         horizontal=True,
         key=f"{key_prefix}_place_mode",
     )
+
+    if keep and mode == keep_mode:
+        return keep.latitude, keep.longitude, keep.name, keep.timezone, None
 
     if mode == "Search any town":
         from .placesearch import search_places

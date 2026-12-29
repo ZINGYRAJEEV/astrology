@@ -74,31 +74,46 @@ def render_birth_form(key_prefix: str = "main") -> None:
     On submit it computes the chart and stores it in session state. Rendered in
     the main content area so users enter their details on the page itself.
     """
-    st.markdown("### Create a birth chart")
-    st.caption("The values below are **examples** (1 Jan 1990, 12:00). "
-               "Replace them with the real birth details before calculating.")
-    name = st.text_input("Name (optional)", value=st.session_state.get("f_name", ""),
-                         key=f"{key_prefix}_name")
+    # When editing, start from the chart on screen, including its place.
+    current = get_chart().birth if key_prefix == "edit" and get_chart() else None
+    if current:
+        st.markdown("### Edit this chart")
+        start_name = current.name
+        start_date = date(current.year, current.month, current.day)
+        start_time = time(current.hour, current.minute)
+    else:
+        st.markdown("### Create a birth chart")
+        st.caption("The values below are **examples** (1 Jan 1990, 12:00). "
+                   "Replace them with the real birth details before calculating.")
+        start_name = st.session_state.get("f_name", "")
+        start_date = st.session_state.get("f_date", date(1990, 1, 1))
+        start_time = st.session_state.get("f_time", time(12, 0))
+    name = st.text_input("Name (optional)", value=start_name, key=f"{key_prefix}_name")
 
     col_a, col_b = st.columns(2)
     with col_a:
         b_date = st.date_input(
-            "Date of birth", value=st.session_state.get("f_date", date(1990, 1, 1)),
+            "Date of birth", value=start_date,
             min_value=date(1800, 1, 1), max_value=date(2100, 12, 31),
             key=f"{key_prefix}_date",
         )
     with col_b:
         b_time = st.time_input(
-            "Time of birth", value=st.session_state.get("f_time", time(12, 0)),
+            "Time of birth", value=start_time,
             step=60, key=f"{key_prefix}_time",
         )
     st.caption("Birth time matters: the Ascendant changes about every two hours, so a time that is off by 30+ minutes can change the reading. If unsure, use the best available time and treat Ascendant-based results as approximate.")
 
     from astro.location_ui import place_ready, render_location_picker
+    keep = None
+    if current:
+        zone = geo.nearest_city(current.latitude, current.longitude).timezone
+        keep = geo.PlaceInfo(current.place, current.latitude, current.longitude, zone)
     lat, lon, place_label, tz_name, tz_manual = render_location_picker(
         key_prefix,
         place_label="Birth place",
         at_dt=datetime.combine(b_date, b_time),
+        keep=keep,
     )
     if tz_name:
         try:
@@ -109,8 +124,30 @@ def render_birth_form(key_prefix: str = "main") -> None:
         tz_off = tz_manual if tz_manual is not None else geo.IST_OFFSET_HOURS
 
     if place_ready(key_prefix):
-        st.caption(f"Time zone used for this birth: **{geo.format_tz_label(tz_off)}** "
-                   f"at {place_label or 'the selected place'}. Check it matches where you were born, not where you live now.")
+        summer = bool(tz_name) and geo.is_summer_time(tz_name, datetime.combine(b_date, b_time))
+        line = st.empty()
+        # A family record may have used a different clock from the usual one.
+        if tz_name:
+            # Carry over an offset that was corrected on the current chart.
+            fixed = None
+            if current and place_label == current.place:
+                usual = geo.tz_offset_hours(
+                    tz_name, datetime(current.year, current.month, current.day,
+                                      current.hour, current.minute))
+                if abs(usual - current.tz_offset) > 0.01:
+                    fixed = current.tz_offset
+            if st.toggle("Change time zone", value=fixed is not None, key=f"{key_prefix}_tzfix"):
+                usual_now = tz_off
+                tz_off = st.number_input(
+                    geo.BIRTH_TZ_INPUT_LABEL, min_value=-12.0, max_value=14.0,
+                    value=float(usual_now if fixed is None else fixed), step=0.25,
+                    format="%.2f", help=geo.TZ_INPUT_HELP,
+                    key=f"{key_prefix}_tzval_{usual_now}",
+                )
+                summer = summer and tz_off == usual_now
+        line.caption(f"Time zone used for this birth: **{geo.format_tz_label(tz_off)}**"
+                     f"{' (summer time)' if summer else ''} at {place_label or 'the selected place'}. "
+                     "Check it matches where you were born, not where you live now.")
     st.caption("For reflection and learning. Charts you save are visible only to you and are cleared when your session ends.")
     if st.button("Calculate Chart", type="primary", use_container_width=True,
                  key=f"{key_prefix}_calc", disabled=not place_ready(key_prefix)):

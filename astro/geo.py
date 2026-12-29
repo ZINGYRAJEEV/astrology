@@ -94,6 +94,12 @@ def dst_note(tz_name: str, dt: datetime) -> Optional[str]:
     return None
 
 
+def is_summer_time(tz_name: str, dt: datetime) -> bool:
+    """True if daylight saving was in force at ``dt``."""
+    offset = pytz.timezone(tz_name).localize(dt, is_dst=False).dst()
+    return offset.total_seconds() > 0
+
+
 def default_city(tz_name: str) -> str:
     """A listed city in the visitor's time zone, for non-birth screens."""
     for name, (_lat, _lon, tz) in CITIES.items():

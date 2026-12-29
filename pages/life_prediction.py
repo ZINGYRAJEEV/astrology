@@ -47,6 +47,9 @@ with form_col:
     lat, lon, place_label, tz_name, tz_manual = render_location_picker(
         "pred",
         place_label="Birth place",
+        # The date and time sit in the form below; on submit these hold the new values.
+        at_dt=datetime.combine(st.session_state.get("pred_date", date(1990, 1, 1)),
+                               st.session_state.get("pred_time", time(12, 0))),
     )
 
     with st.form("prediction_form"):
@@ -58,8 +61,9 @@ with form_col:
                 value=date(1990, 1, 1),
                 min_value=date(1800, 1, 1),
                 max_value=date(2100, 12, 31),
+                key="pred_date",
             )
-            b_time = st.time_input("Time of birth", value=time(12, 0), step=60)
+            b_time = st.time_input("Time of birth", value=time(12, 0), step=60, key="pred_time")
         with c2:
             intent = st.selectbox("Prediction focus", list(INTENT_HOUSES.keys()),
                                   index=len(INTENT_HOUSES) - 1)

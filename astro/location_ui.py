@@ -231,21 +231,47 @@ def _picker(
         return float(lat), float(lon), label, tz_name, None
 
     # Manual
-    lat = st.number_input("Latitude", value=None if is_birth else 30.0869, format="%.4f", key=f"{key_prefix}_lat")
-    lon = st.number_input("Longitude", value=None if is_birth else 78.2676, format="%.4f", key=f"{key_prefix}_lon")
+    st.caption("North and East are positive; South and West are negative. "
+               "New York is latitude 40.71, longitude -74.01.")
+    lat = st.number_input("Latitude", value=None if is_birth else 30.0869, min_value=-90.0,
+                          max_value=90.0, format="%.4f", placeholder="e.g. 51.5074",
+                          key=f"{key_prefix}_lat")
+    lon = st.number_input("Longitude", value=None if is_birth else 78.2676, min_value=-180.0,
+                          max_value=180.0, format="%.4f", placeholder="e.g. -0.1278",
+                          key=f"{key_prefix}_lon")
+
+    # Once both coordinates are in, fill the offset from the nearest town.
+    tz_key, auto_key = f"{key_prefix}_tz", f"{key_prefix}_tz_auto"
+    town = suggested = None
+    if lat is not None and lon is not None:
+        town = geo.nearest_city(lat, lon)
+        suggested = geo.tz_offset_hours(town.timezone, at_dt)
+        # Never overwrite a value the person typed.
+        if st.session_state.get(tz_key) in (None, st.session_state.get(auto_key)):
+            st.session_state[tz_key] = suggested
+        st.session_state[auto_key] = suggested
     tz_manual = st.number_input(
-        geo.TZ_INPUT_LABEL,
-        value=None if is_birth else geo.IST_OFFSET_HOURS,
-        step=0.25,
-        format="%.2f",
-        key=f"{key_prefix}_tz",
-        help=geo.TZ_INPUT_HELP,
+        geo.TZ_INPUT_LABEL, value=None, min_value=-12.0, max_value=14.0, step=0.25,
+        format="%.2f", placeholder="e.g. 5.5", key=tz_key, help=geo.TZ_INPUT_HELP,
     )
+    if town:
+        when = "your birth date" if is_birth else "the chosen date"
+        summer = " (summer time)" if geo.is_summer_time(town.timezone, at_dt) else ""
+        if tz_manual == suggested:
+            st.caption(f"Filled in from {town.name} for {when}{summer}. "
+                       "Change it if your record differs.")
+        else:
+            st.caption(f"{town.name} would usually be {suggested:+.2f} for {when}{summer}.")
+        note = geo.dst_note(town.timezone, at_dt)
+        if note:
+            st.warning(note)
+    st.caption("Examples: India 5.5 (not 5.30) \u00b7 Nepal 5.75 \u00b7 London 0, or 1 in summer "
+               "\u00b7 New York -5, or -4 in summer")
+
     if lat is None or lon is None or tz_manual is None:
         choose(False)
-        st.info("Enter latitude, longitude and time zone.")
+        st.info("Enter latitude and longitude. The time zone then fills itself in.")
         info = geo.resolve_place(default_city)
         return info.latitude, info.longitude, info.name, info.timezone, None
     label = f"{lat:.3f},{lon:.3f}"
-    st.caption(geo.format_tz_label(tz_manual))
     return float(lat), float(lon), label, None, float(tz_manual)

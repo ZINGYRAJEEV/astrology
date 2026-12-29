@@ -41,6 +41,7 @@ _CHIP = {"Auspicious": "chip-ok", "Workable": "chip-mix", "Avoid": "chip-bad"}
 from astro.location_ui import render_location_picker
 lat, lon, place, tz_name, tz_manual = render_location_picker(
     "mh_loc", place_label="Place", mode_label="Location",
+    at_dt=datetime.combine(st.session_state.get("mh_start", user_today()), time(12, 0)),
 )
 
 with st.form("muhurta_form"):
@@ -51,7 +52,8 @@ with st.form("muhurta_form"):
             format_func=lambda k: ACTIVITIES[k].label,
         )
         start = st.date_input("Search from", value=user_today(),
-                              min_value=date(1900, 1, 1), max_value=date(2100, 12, 31))
+                              min_value=date(1900, 1, 1), max_value=date(2100, 12, 31),
+                              key="mh_start")
         num_days = st.slider("Number of days to scan", 1, 60, 14)
 
     st.markdown("#### Personalise (optional)")

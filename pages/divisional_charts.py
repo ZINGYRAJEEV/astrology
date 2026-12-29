@@ -6,6 +6,7 @@ from datetime import date, datetime, time
 
 import streamlit as st
 
+from astro.location_ui import place_ready
 from astro import geo
 from astro import persistence
 from astro.active_chart import active_options, is_active_choice, get_active_birth
@@ -73,7 +74,8 @@ varga = st.selectbox(
     index=list(VARGAS.keys()).index(9),
 )
 
-if st.button("Build divisional chart", type="primary", use_container_width=True):
+if st.button("Build divisional chart", type="primary", use_container_width=True,
+                 disabled=choice == "Enter birth details" and not place_ready("dv_b")):
     st.session_state["dv_birth"] = birth
 
 if "dv_birth" not in st.session_state:

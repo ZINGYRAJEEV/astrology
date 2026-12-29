@@ -6,6 +6,8 @@ from datetime import date, datetime, time
 
 import streamlit as st
 
+from astro.clock import browser_tz
+from astro.clock import user_today
 from astro import geo
 from astro import reference as ref
 from astro.muhurta import ACTIVITIES, find_muhurta, muhurta_markdown
@@ -39,13 +41,13 @@ def _location():
     mode = st.radio("Location", ["Pick a city", "Manual lat/long"], horizontal=True,
                     key="mh_place_mode")
     if mode == "Pick a city":
-        idx = geo.PLACE_NAMES.index("Rishikesh, India") if "Rishikesh, India" in geo.PLACE_NAMES else 0
+        idx = geo.PLACE_NAMES.index(geo.default_city(browser_tz()))
         city = st.selectbox("Place", geo.PLACE_NAMES, index=idx, key="mh_city")
         info = geo.resolve_place(city)
         return info.latitude, info.longitude, info.name, info.timezone, None
     lat = st.number_input("Latitude", value=30.0869, format="%.4f", key="mh_lat")
     lon = st.number_input("Longitude", value=78.2676, format="%.4f", key="mh_lon")
-    tz_manual = st.number_input("Time zone — IST hours from UTC", value=5.5, step=0.25, format="%.2f",
+    tz_manual = st.number_input(geo.TZ_INPUT_LABEL, value=5.5, step=0.25, format="%.2f",
                                 key="mh_tz")
     return lat, lon, f"{lat:.3f},{lon:.3f}", None, tz_manual
 
@@ -57,7 +59,7 @@ with st.form("muhurta_form"):
             "Activity", list(ACTIVITIES.keys()),
             format_func=lambda k: ACTIVITIES[k].label,
         )
-        start = st.date_input("Search from", value=date.today(),
+        start = st.date_input("Search from", value=user_today(),
                               min_value=date(1900, 1, 1), max_value=date(2100, 12, 31))
         num_days = st.slider("Number of days to scan", 1, 60, 14)
     with c2:

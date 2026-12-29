@@ -7,6 +7,8 @@ from datetime import date, datetime, time
 
 import streamlit as st
 
+from astro.clock import browser_tz
+from astro.clock import user_today
 from astro import geo
 from astro.festivals import compute_festivals, festivals_markdown
 
@@ -34,16 +36,16 @@ _TAG_LABEL = {"festival": "Festival", "vrat": "Vrat", "sankranti": "Sankranti"}
 
 c1, c2, c3 = st.columns([1, 1, 2])
 with c1:
-    year = st.number_input("Year", min_value=1900, max_value=2100, value=date.today().year)
+    year = st.number_input("Year", min_value=1900, max_value=2100, value=user_today().year)
 with c2:
     month = st.selectbox("Month", list(range(1, 13)),
-                         index=date.today().month - 1,
+                         index=user_today().month - 1,
                          format_func=lambda m: calendar.month_name[m])
 with c3:
     mode = st.radio("Location", ["Pick a city", "Manual lat/long"], horizontal=True,
                     key="fc_place_mode")
     if mode == "Pick a city":
-        idx = geo.PLACE_NAMES.index("Rishikesh, India") if "Rishikesh, India" in geo.PLACE_NAMES else 0
+        idx = geo.PLACE_NAMES.index(geo.default_city(browser_tz()))
         city = st.selectbox("Place", geo.PLACE_NAMES, index=idx, key="fc_city")
         info = geo.resolve_place(city)
         lat, lon, place, tz_name, tz_manual = (info.latitude, info.longitude, info.name,
@@ -51,7 +53,7 @@ with c3:
     else:
         lat = st.number_input("Latitude", value=30.0869, format="%.4f", key="fc_lat")
         lon = st.number_input("Longitude", value=78.2676, format="%.4f", key="fc_lon")
-        tz_manual = st.number_input("Time zone — IST hours from UTC", value=5.5, step=0.25, format="%.2f",
+        tz_manual = st.number_input(geo.TZ_INPUT_LABEL, value=5.5, step=0.25, format="%.2f",
                                     key="fc_tz")
         place, tz_name = f"{lat:.3f},{lon:.3f}", None
 

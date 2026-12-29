@@ -74,20 +74,43 @@ def resolve_place(place_name: str) -> PlaceInfo:
 def tz_offset_hours(tz_name: str, dt: datetime) -> float:
     """UTC offset (hours, east-positive) for ``tz_name`` on date ``dt``."""
     tz = pytz.timezone(tz_name)
-    localized = tz.localize(dt, is_dst=None) if dt else tz.localize(datetime.now())
+    # is_dst=False never raises: clock changeover hours use standard time,
+    # and dst_note() tells the user about them.
+    localized = tz.localize(dt or datetime.now(), is_dst=False)
     return localized.utcoffset().total_seconds() / 3600.0
+
+
+def dst_note(tz_name: str, dt: datetime) -> Optional[str]:
+    """Warning if ``dt`` was skipped or repeated by a daylight-saving change."""
+    tz = pytz.timezone(tz_name)
+    try:
+        tz.localize(dt, is_dst=None)
+    except pytz.NonExistentTimeError:
+        return ("The clocks jumped forward then, so this time did not exist there. "
+                "Check the time; standard time is assumed.")
+    except pytz.AmbiguousTimeError:
+        return ("The clocks went back then, so this time happened twice there. "
+                "The second (standard time) one is assumed.")
+    return None
+
+
+def default_city(tz_name: str) -> str:
+    """A listed city in the visitor's time zone, for non-birth screens."""
+    for name, (_lat, _lon, tz) in CITIES.items():
+        if tz == tz_name:
+            return name
+    return PLACE_NAMES[0]
 
 
 # India Standard Time — default for this app's audience.
 IST_OFFSET_HOURS = 5.5
 IST_LABEL = "IST (India Standard Time)"
 # Streamlit label for the manual offset field (still stores hours east of UTC).
-TZ_INPUT_LABEL = "Time zone — IST hours from UTC"
+TZ_INPUT_LABEL = "Time zone — hours from UTC"
 TZ_INPUT_HELP = (
-    "India Standard Time (IST) is **5.5**. "
-    "Change only if the birth/place is outside India."
+    "India is **5.5**, London **0** (1 in summer), New York **-5** (-4 in summer)."
 )
-BIRTH_TZ_INPUT_LABEL = "Birth time zone — IST hours from UTC"
+BIRTH_TZ_INPUT_LABEL = "Birth time zone — hours from UTC"
 
 
 def format_tz_label(offset_hours: float, *, timezone_name: str = "") -> str:
@@ -118,15 +141,21 @@ def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def nearest_city(latitude: float, longitude: float) -> PlaceInfo:
-    """Closest curated city to a GPS point (for label + IANA timezone)."""
-    best_name = PLACE_NAMES[0]
-    best_dist = float("inf")
-    for name, (lat, lon, _tz) in CITIES.items():
-        d = _haversine_km(latitude, longitude, lat, lon)
-        if d < best_dist:
-            best_dist = d
-            best_name = name
-    return resolve_place(best_name)
+    """Closest town to a GPS point (for label + IANA timezone).
+
+    A hand-picked city within 25 km wins; otherwise the nearest of the
+    ~34,000 towns, so the time zone is right anywhere in the world.
+    """
+    def dist(name):
+        lat, lon, _tz = CITIES[name]
+        return _haversine_km(latitude, longitude, lat, lon)
+
+    curated = min(CITIES, key=dist)
+    if dist(curated) <= 25:
+        return resolve_place(curated)
+    from .placesearch import nearest_place
+    p = nearest_place(latitude, longitude)
+    return PlaceInfo(p.label, p.latitude, p.longitude, p.timezone)
 
 
 def place_from_coordinates(

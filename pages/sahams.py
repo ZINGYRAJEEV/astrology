@@ -6,6 +6,7 @@ from datetime import date, datetime, time
 
 import streamlit as st
 
+from astro.location_ui import place_ready
 from astro import geo
 from astro import persistence
 from astro.active_chart import active_options, is_active_choice, get_active_birth
@@ -66,7 +67,8 @@ else:
     sel = saved[options.index(choice) - 1 - len(active_options())]
     birth = persistence.load_birth(sel["id"])
 
-if st.button("Compute Sahams", type="primary", use_container_width=True):
+if st.button("Compute Sahams", type="primary", use_container_width=True,
+                 disabled=choice == "Enter birth details" and not place_ready("sh_b")):
     st.session_state["sh_birth"] = birth
 
 if "sh_birth" not in st.session_state:

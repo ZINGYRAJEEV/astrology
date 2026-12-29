@@ -8,7 +8,7 @@ from typing import Optional, Tuple
 import streamlit as st
 import streamlit.components.v1 as components
 
-from . import geo
+from . import clock, geo
 
 
 def _ingest_geo_query(key_prefix: str) -> None:
@@ -82,22 +82,52 @@ def _geolocation_button(key_prefix: str) -> None:
     )
 
 
-def render_location_picker(
-    key_prefix: str,
-    *,
-    place_label: str = "Birth place",
-    mode_label: str = "Location",
-    default_city: str = "Rishikesh, India",
-    at_dt: Optional[datetime] = None,
-) -> Tuple[float, float, str, Optional[str], Optional[float]]:
+def place_ready(key_prefix: str) -> bool:
+    """False while a birth-place picker still has no place chosen."""
+    return st.session_state.get(f"{key_prefix}_ready", True)
+
+
+def render_location_picker(key_prefix: str, **options):
     """Render city / current GPS / manual location controls.
 
     Returns ``(lat, lon, place_label, tz_name, tz_manual)``.
     Exactly one of ``tz_name`` or ``tz_manual`` is set.
     Birth *clock* time is unchanged — only coordinates and timezone update.
     """
+    result = _picker(key_prefix, **options)
+    tz_name, at_dt = result[3], options.get("at_dt")
+    if tz_name and at_dt and place_ready(key_prefix):
+        note = geo.dst_note(tz_name, at_dt)
+        if note:
+            st.warning(note)
+    return result
+
+
+def _picker(
+    key_prefix: str,
+    *,
+    place_label: str = "Birth place",
+    mode_label: str = "Location",
+    default_city: Optional[str] = None,
+    at_dt: Optional[datetime] = None,
+) -> Tuple[float, float, str, Optional[str], Optional[float]]:
     _ingest_geo_query(key_prefix)
-    at_dt = at_dt or datetime.now()
+    at_dt = at_dt or clock.user_now()
+    default_city = default_city or geo.default_city(clock.browser_tz())
+    # A birth place must be chosen: a stand-in would give a wrong chart.
+    is_birth = place_label == "Birth place"
+
+    def choose(ready: bool) -> None:
+        st.session_state[f"{key_prefix}_ready"] = ready or not is_birth
+
+    def not_chosen(problem: str, stand_in: str) -> None:
+        choose(False)
+        if is_birth:
+            st.warning(f"{problem} Choose your birth place to continue.")
+        else:
+            st.warning(f"{problem} Until then results use {stand_in}.")
+
+    choose(True)
 
     mode = st.radio(
         mode_label,
@@ -118,14 +148,14 @@ def render_location_picker(
             info = geo.resolve_place(
                 default_city if default_city in geo.PLACE_NAMES else geo.PLACE_NAMES[0]
             )
-            st.warning(f"No town chosen yet \u2014 type one above. Until then results use {info.name}.")
+            not_chosen("No town chosen yet — type one above.", info.name)
             lat, lon, label, tz_name = info.latitude, info.longitude, info.name, info.timezone
         elif not results:
             info = geo.resolve_place(
                 default_city if default_city in geo.PLACE_NAMES else geo.PLACE_NAMES[0]
             )
-            st.warning(f"No match for \u201c{query}\u201d. Try another spelling, a nearby bigger town, "
-                       f"or use Manual lat/long. Until then results use {info.name}.")
+            not_chosen(f"No match for “{query}”. Try another spelling, a nearby bigger town, "
+                       f"or use Manual lat/long.", info.name)
             lat, lon, label, tz_name = info.latitude, info.longitude, info.name, info.timezone
         else:
             pick = st.selectbox(
@@ -137,7 +167,7 @@ def render_location_picker(
         try:
             off = geo.tz_offset_hours(tz_name, at_dt)
         except Exception:
-            off = geo.tz_offset_hours(tz_name, datetime.now())
+            off = geo.tz_offset_hours(tz_name, clock.user_now())
         st.caption(geo.format_place_tz_caption(label, tz_name, off))
         return float(lat), float(lon), label, tz_name, None
 
@@ -146,12 +176,14 @@ def render_location_picker(
             geo.PLACE_NAMES.index(default_city)
             if default_city in geo.PLACE_NAMES else 0
         )
-        city = st.selectbox(place_label, geo.PLACE_NAMES, index=idx, key=f"{key_prefix}_city")
-        info = geo.resolve_place(city)
+        city = st.selectbox(place_label, geo.PLACE_NAMES, index=None if is_birth else idx,
+                            placeholder="Choose a city", key=f"{key_prefix}_city")
+        choose(city is not None)
+        info = geo.resolve_place(city or default_city)
         try:
             off = geo.tz_offset_hours(info.timezone, at_dt)
         except Exception:
-            off = geo.tz_offset_hours(info.timezone, datetime.now())
+            off = geo.tz_offset_hours(info.timezone, clock.user_now())
         st.caption(geo.format_place_tz_caption(info.name, info.timezone, off))
         return info.latitude, info.longitude, info.name, info.timezone, None
 
@@ -164,12 +196,14 @@ def render_location_picker(
         lat = st.session_state.get(f"{key_prefix}_geo_lat")
         lon = st.session_state.get(f"{key_prefix}_geo_lon")
         if lat is None or lon is None:
+            choose(False)
             st.info("Click **Detect my location**, then allow access in the browser.")
             # Safe fallback so the form still works before GPS returns.
             info = geo.resolve_place(
                 default_city if default_city in geo.PLACE_NAMES else geo.PLACE_NAMES[0]
             )
-            st.caption(f"Waiting for GPS — temporary fallback: {info.name}")
+            if not is_birth:
+                st.caption(f"Waiting for GPS — temporary fallback: {info.name}")
             return info.latitude, info.longitude, info.name, info.timezone, None
 
         near_name = st.session_state.get(f"{key_prefix}_geo_near") or geo.nearest_city(lat, lon).name
@@ -178,7 +212,7 @@ def render_location_picker(
         try:
             off = geo.tz_offset_hours(tz_name, at_dt)
         except Exception:
-            off = geo.tz_offset_hours(tz_name, datetime.now())
+            off = geo.tz_offset_hours(tz_name, clock.user_now())
         st.success(
             f"{label} · {lat:.4f}, {lon:.4f} · "
             f"{geo.format_tz_label(off, timezone_name=tz_name)}"
@@ -190,16 +224,21 @@ def render_location_picker(
         return float(lat), float(lon), label, tz_name, None
 
     # Manual
-    lat = st.number_input("Latitude", value=30.0869, format="%.4f", key=f"{key_prefix}_lat")
-    lon = st.number_input("Longitude", value=78.2676, format="%.4f", key=f"{key_prefix}_lon")
+    lat = st.number_input("Latitude", value=None if is_birth else 30.0869, format="%.4f", key=f"{key_prefix}_lat")
+    lon = st.number_input("Longitude", value=None if is_birth else 78.2676, format="%.4f", key=f"{key_prefix}_lon")
     tz_manual = st.number_input(
         geo.TZ_INPUT_LABEL,
-        value=geo.IST_OFFSET_HOURS,
+        value=None if is_birth else geo.IST_OFFSET_HOURS,
         step=0.25,
         format="%.2f",
         key=f"{key_prefix}_tz",
         help=geo.TZ_INPUT_HELP,
     )
+    if lat is None or lon is None or tz_manual is None:
+        choose(False)
+        st.info("Enter latitude, longitude and time zone.")
+        info = geo.resolve_place(default_city)
+        return info.latitude, info.longitude, info.name, info.timezone, None
     label = f"{lat:.3f},{lon:.3f}"
     st.caption(geo.format_tz_label(tz_manual))
     return float(lat), float(lon), label, None, float(tz_manual)

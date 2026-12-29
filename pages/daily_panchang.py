@@ -12,6 +12,7 @@ from datetime import date, datetime
 import pandas as pd
 import streamlit as st
 
+from astro.clock import now_at, user_now, user_today
 from astro import geo
 from astro.panchang import compute_panchang, format_time
 from astro.chart_engine import format_dms
@@ -36,17 +37,17 @@ with st.sidebar:
     st.markdown("## \U0001f4c5 Daily Panchang")
     st.caption("Tithi, Nakshatra, Yoga, Muhurta & Choghadiya \u00b7 Lahiri sidereal")
 
-    p_date = st.date_input("Date", value=date.today())
+    p_date = st.date_input("Date", value=user_today())
     use_now = st.checkbox("Show Panchang at current time (not sunrise)", value=False)
 
     st.markdown("### Location")
     from astro.location_ui import render_location_picker
     lat, lon, place_label, _tz_name, _tz_manual = render_location_picker(
         "pan", place_label="Place", mode_label="Find your place",
-        at_dt=datetime.combine(p_date, datetime.now().time()),
+        at_dt=datetime.combine(p_date, user_now().time()),
     )
     if _tz_name:
-        tz_off = geo.tz_offset_hours(_tz_name, datetime.combine(p_date, datetime.now().time()))
+        tz_off = geo.tz_offset_hours(_tz_name, datetime.combine(p_date, user_now().time()))
     else:
         tz_off = _tz_manual if _tz_manual is not None else geo.IST_OFFSET_HOURS
     place_name = place_label
@@ -54,7 +55,7 @@ with st.sidebar:
     place_hi = place_name.split(",")[0]
     alt = 400 if "Rishikesh" in place_name else 200
 
-    at_time = datetime.now() if use_now else None
+    at_time = now_at(offset_hours=tz_off) if use_now else None
     if st.button("Calculate Panchang", type="primary", use_container_width=True):
         st.session_state["panchang"] = compute_panchang(
             p_date, lat, lon, tz_off,
@@ -65,7 +66,7 @@ if "panchang" not in st.session_state:
     st.session_state["panchang"] = compute_panchang(
         p_date, lat, lon, tz_off,
         place_label, place_hi, alt,
-        at_time=datetime.now() if use_now else None,
+        at_time=now_at(offset_hours=tz_off) if use_now else None,
     )
 
 p = st.session_state["panchang"]

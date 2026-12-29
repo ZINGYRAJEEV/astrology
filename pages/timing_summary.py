@@ -6,6 +6,8 @@ from datetime import date, datetime, time
 
 import streamlit as st
 
+from astro.clock import user_today
+from astro.location_ui import place_ready
 from astro import geo
 from astro import persistence
 from astro.active_chart import active_options, is_active_choice, get_active_birth
@@ -74,6 +76,8 @@ elif choice == "Enter birth details":
             hour=b_time.hour, minute=b_time.minute, latitude=blat, longitude=blon,
             tz_offset=btz, place=bplace,
         )
+        if not place_ready("ts"):
+            birth = None
 else:
     sel = saved[options.index(choice) - 1 - len(active_options())]
     birth = persistence.load_birth(sel["id"])
@@ -81,7 +85,7 @@ else:
 c1, c2 = st.columns(2)
 with c1:
     as_of = st.date_input(
-        "As of date", value=date.today(),
+        "As of date", value=user_today(),
         min_value=date(1900, 1, 1), max_value=date(2100, 12, 31), key="ts_asof",
     )
 with c2:

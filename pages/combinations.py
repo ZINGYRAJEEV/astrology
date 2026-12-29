@@ -8,6 +8,7 @@ from datetime import date, datetime, time
 
 import streamlit as st
 
+from astro.location_ui import place_ready
 from astro import geo
 from astro import persistence
 from astro.active_chart import active_options, is_active_choice, get_active_birth
@@ -219,7 +220,8 @@ with tab_chart:
         sel = saved[options.index(choice) - 1 - len(active_options())]
         birth = persistence.load_birth(sel["id"])
 
-    if st.button("Show my combinations", type="primary", use_container_width=True):
+    if st.button("Show my combinations", type="primary", use_container_width=True,
+                     disabled=choice == "Enter birth details" and not place_ready("cm_b")):
         st.session_state["cm_birth"] = birth
 
     if "cm_birth" not in st.session_state:

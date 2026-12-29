@@ -6,6 +6,8 @@ from datetime import date, datetime, time
 
 import streamlit as st
 
+from astro.clock import user_today
+from astro.location_ui import place_ready
 from astro import geo
 from astro import persistence
 from astro.active_chart import active_options, is_active_choice, get_active_birth
@@ -68,9 +70,10 @@ else:
     birth = persistence.load_birth(sel["id"])
 
 year = st.number_input("Varshaphal year (solar year beginning on your birthday)",
-                       min_value=1900, max_value=2100, value=date.today().year)
+                       min_value=1900, max_value=2100, value=user_today().year)
 
-if st.button("Compute Varshaphal", type="primary", use_container_width=True):
+if st.button("Compute Varshaphal", type="primary", use_container_width=True,
+                 disabled=choice == "Enter birth details" and not place_ready("vp_b")):
     st.session_state["vp_birth"] = birth
     st.session_state["vp_year"] = int(year)
 

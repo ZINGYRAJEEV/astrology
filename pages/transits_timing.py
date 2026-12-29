@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from astro.clock import user_today
+from astro.location_ui import place_ready
 from astro.reference import ordinal
 from datetime import date, datetime, time
 
@@ -79,10 +81,11 @@ else:
     sel = saved[options.index(choice) - 1 - len(active_options())]
     birth = persistence.load_birth(sel["id"])
 
-as_of = st.date_input("As of date", value=date.today(),
+as_of = st.date_input("As of date", value=user_today(),
                       min_value=date(1900, 1, 1), max_value=date(2100, 12, 31), key="tt_asof")
 
-if st.button("Show transits & timing", type="primary", use_container_width=True):
+if st.button("Show transits & timing", type="primary", use_container_width=True,
+                 disabled=choice == "Enter birth details" and not place_ready("tt_b")):
     st.session_state["tt_chart_birth"] = birth
     st.session_state["tt_asof_val"] = as_of
 

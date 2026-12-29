@@ -6,6 +6,7 @@ from datetime import date, datetime, time
 
 import streamlit as st
 
+from astro.location_ui import place_ready
 from astro.active_chart import get_active_birth
 from astro import geo
 from astro.chart_engine import BirthData, compute_chart
@@ -64,7 +65,8 @@ with form_col:
                                   index=len(INTENT_HOUSES) - 1)
         st.caption("Birth time accuracy is mission-critical for the Ascendant.")
 
-        submitted = st.form_submit_button("Generate Prediction", type="primary", use_container_width=True)
+        submitted = st.form_submit_button("Generate Prediction", type="primary", use_container_width=True,
+                                          disabled=not place_ready("pred"))
 
 if submitted or use_active:
     if use_active:

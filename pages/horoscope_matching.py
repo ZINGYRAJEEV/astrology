@@ -6,6 +6,7 @@ from datetime import date, datetime, time
 
 import streamlit as st
 
+from astro.location_ui import place_ready
 from astro.active_chart import get_active_birth
 from astro import geo
 from astro.chart_engine import BirthData
@@ -33,12 +34,12 @@ st.caption(
 )
 
 
-def _place_inputs(prefix: str, default_city: str = "Rishikesh, India"):
+def _place_inputs(prefix: str, at_dt=None):
     from astro.location_ui import render_location_picker
     return render_location_picker(
         prefix,
         place_label="Birth place",
-        default_city=default_city,
+        at_dt=at_dt,
     )
 
 
@@ -56,7 +57,7 @@ def _birth_panel(title: str, prefix: str):
         )
     with c2:
         b_time = st.time_input("Time of birth", value=time(12, 0), step=60, key=f"{prefix}_time")
-    lat, lon, place, tz_name, tz_manual = _place_inputs(prefix)
+    lat, lon, place, tz_name, tz_manual = _place_inputs(prefix, datetime.combine(b_date, b_time))
     return name, b_date, b_time, lat, lon, place, tz_name, tz_manual
 
 
@@ -71,7 +72,11 @@ with b_col:
         st.checkbox(f"Bride is my active chart ({_active.name or 'Native'})", key="bride_use_active")
     b = _birth_panel("Bride (Kanya)", "bride")
 
-if st.button("Match Horoscopes", type="primary", use_container_width=True):
+_missing = any(
+    not place_ready(side) and not (_active is not None and st.session_state.get(f"{side}_use_active"))
+    for side in ("groom", "bride")
+)
+if st.button("Match Horoscopes", type="primary", use_container_width=True, disabled=_missing):
     g_name, g_date, g_time, g_lat, g_lon, g_place, g_tz_name, g_tz_manual = g
     b_name, b_date, b_time, b_lat, b_lon, b_place, b_tz_name, b_tz_manual = b
     g_tz = (

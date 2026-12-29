@@ -6,6 +6,9 @@ from datetime import date, datetime, time
 
 import streamlit as st
 
+from astro.clock import browser_tz
+from astro.clock import user_today
+from astro.location_ui import place_ready
 from astro import geo
 from astro import persistence
 from astro.active_chart import active_options, is_active_choice, get_active_birth
@@ -40,7 +43,7 @@ st.caption(
 _CHIP = {"Auspicious": "chip-ok", "Workable": "chip-mix", "Avoid": "chip-bad"}
 
 
-def _location(default_place: str = "Rishikesh, India"):
+def _location(default_place: str):
     mode = st.radio("Today's location", ["Pick a city", "Manual lat/long"],
                     horizontal=True, key="td_place_mode")
     if mode == "Pick a city":
@@ -50,7 +53,7 @@ def _location(default_place: str = "Rishikesh, India"):
         return info.latitude, info.longitude, info.name, info.timezone, None
     lat = st.number_input("Latitude", value=30.0869, format="%.4f", key="td_lat")
     lon = st.number_input("Longitude", value=78.2676, format="%.4f", key="td_lon")
-    tz_manual = st.number_input("Time zone — IST hours from UTC", value=5.5, step=0.25, format="%.2f",
+    tz_manual = st.number_input(geo.TZ_INPUT_LABEL, value=5.5, step=0.25, format="%.2f",
                                 key="td_tz")
     return lat, lon, f"{lat:.3f},{lon:.3f}", None, tz_manual
 
@@ -100,14 +103,15 @@ else:
 # ---------------------------------------------------------------------------
 d1, d2 = st.columns([1, 2])
 with d1:
-    target = st.date_input("Day to check", value=date.today(),
+    target = st.date_input("Day to check", value=user_today(),
                            min_value=date(1900, 1, 1), max_value=date(2100, 12, 31),
                            key="td_target")
 with d2:
-    default_place = birth.place if (birth and birth.place in geo.PLACE_NAMES) else "Rishikesh, India"
+    default_place = birth.place if (birth and birth.place in geo.PLACE_NAMES) else geo.default_city(browser_tz())
     lat, lon, place, tz_name, tz_manual = _location(default_place)
 
-if st.button("Show my day", type="primary", use_container_width=True):
+if st.button("Show my day", type="primary", use_container_width=True,
+                 disabled=choice == "Enter birth details" and not place_ready("td_b")):
     if tz_name:
         tz_off = geo.tz_offset_hours(tz_name, datetime.combine(target, time(12, 0)))
     else:

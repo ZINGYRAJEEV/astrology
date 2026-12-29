@@ -7,6 +7,7 @@ Our hand-picked ``geo.CITIES`` always rank first.
 
 from __future__ import annotations
 
+import math
 import unicodedata
 from functools import lru_cache
 from typing import List, NamedTuple
@@ -107,3 +108,15 @@ def search_places(query: str, limit: int = 12) -> List[Place]:
             continue  # same town already listed from the curated set
         out.append(place)
     return out[:limit]
+
+
+def nearest_place(latitude: float, longitude: float) -> Place:
+    """The town in the index closest to a point."""
+    scale = math.cos(math.radians(latitude))
+
+    def dist(row):
+        place = row[2]
+        dlon = (place.longitude - longitude + 180) % 360 - 180  # across the date line
+        return (place.latitude - latitude) ** 2 + (dlon * scale) ** 2
+
+    return min(_index(), key=dist)[2]

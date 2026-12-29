@@ -17,6 +17,7 @@ import streamlit.components.v1 as components
 
 from astro import reference as ref
 from astro import geo
+from astro.clock import user_now
 from astro.chart_engine import BirthData, compute_chart, format_dms
 from astro.strength_calc import all_strengths, chart_foundation_score
 from astro.aspects import aspects_on_house
@@ -93,7 +94,7 @@ def render_birth_form(key_prefix: str = "main") -> None:
         )
     st.caption("Birth time matters: the Ascendant changes about every two hours, so a time that is off by 30+ minutes can change the reading. If unsure, use the best available time and treat Ascendant-based results as approximate.")
 
-    from astro.location_ui import render_location_picker
+    from astro.location_ui import place_ready, render_location_picker
     lat, lon, place_label, tz_name, tz_manual = render_location_picker(
         key_prefix,
         place_label="Birth place",
@@ -103,7 +104,7 @@ def render_birth_form(key_prefix: str = "main") -> None:
         try:
             tz_off = geo.tz_offset_hours(tz_name, datetime.combine(b_date, b_time))
         except Exception:
-            tz_off = geo.tz_offset_hours(tz_name, datetime.now())
+            tz_off = geo.tz_offset_hours(tz_name, user_now())
     else:
         tz_off = tz_manual if tz_manual is not None else geo.IST_OFFSET_HOURS
 
@@ -111,7 +112,7 @@ def render_birth_form(key_prefix: str = "main") -> None:
                f"at {place_label or 'the selected place'}. Check it matches where you were born, not where you live now.")
     st.caption("For reflection and learning. Charts you save are visible only to you and are cleared when your session ends.")
     if st.button("Calculate Chart", type="primary", use_container_width=True,
-                 key=f"{key_prefix}_calc"):
+                 key=f"{key_prefix}_calc", disabled=not place_ready(key_prefix)):
         birth = BirthData(
             name=name, year=b_date.year, month=b_date.month, day=b_date.day,
             hour=b_time.hour, minute=b_time.minute,

@@ -6,6 +6,8 @@ from datetime import date, datetime, time
 
 import streamlit as st
 
+from astro.clock import browser_tz
+from astro.clock import now_at, user_now, user_today
 from astro import geo
 from astro.mundane_ai import AI_PRESETS, analyze_ai_themes
 from astro.notify import notify_scan_complete
@@ -46,19 +48,19 @@ use_now = st.checkbox("Use the current moment", value=True, key="ai_use_now")
 c1, c2 = st.columns(2)
 with c1:
     q_date = st.date_input(
-        "Date", value=date.today(), disabled=use_now,
+        "Date", value=user_today(), disabled=use_now,
         min_value=date(1900, 1, 1), max_value=date(2100, 12, 31), key="ai_qdate",
     )
 with c2:
     q_time = st.time_input(
         "Time",
-        value=datetime.now().time().replace(second=0, microsecond=0),
+        value=user_now().time().replace(second=0, microsecond=0),
         step=60, disabled=use_now, key="ai_qtime",
     )
 
 mode = st.radio("Location", ["Pick a city", "Manual lat/long"], horizontal=True, key="ai_loc")
 if mode == "Pick a city":
-    idx = geo.PLACE_NAMES.index("Rishikesh, India") if "Rishikesh, India" in geo.PLACE_NAMES else 0
+    idx = geo.PLACE_NAMES.index(geo.default_city(browser_tz()))
     city = st.selectbox("Place", geo.PLACE_NAMES, index=idx, key="ai_city")
     info = geo.resolve_place(city)
     lat, lon, place, tz_name, tz_manual = (
@@ -67,12 +69,13 @@ else:
     lat = st.number_input("Latitude", value=30.0869, format="%.4f", key="ai_lat")
     lon = st.number_input("Longitude", value=78.2676, format="%.4f", key="ai_lon")
     tz_manual = st.number_input(
-        "Time zone — IST hours from UTC", value=5.5, step=0.25, format="%.2f", key="ai_tz",
+        geo.TZ_INPUT_LABEL, value=5.5, step=0.25, format="%.2f", key="ai_tz",
     )
     place, tz_name = f"{lat:.3f},{lon:.3f}", None
 
 if st.button("Cast Lahiri chart & read themes", type="primary", use_container_width=True):
-    when = datetime.now() if use_now else datetime.combine(q_date, q_time)
+    when = (now_at(tz_name, tz_manual) if use_now
+            else datetime.combine(q_date, q_time))
     if isinstance(q_time, time) and not use_now:
         when = datetime.combine(q_date, q_time)
     tz = geo.tz_offset_hours(tz_name, when) if tz_name else tz_manual
